@@ -232,7 +232,6 @@ class StaminaMathTest {
     @Test
     fun `CD-PRG-10 machine-capped roles and Healer divide stamina drain and heal cost by M`() {
         val machineRoles = listOf(
-            "cobblemon_dynamics:furnace",
             "cobblemon_dynamics:brewing_fuel",
             "cobblemon_dynamics:brewing_speed",
             "cobblemon_dynamics:water_wheel",
@@ -246,6 +245,13 @@ class StaminaMathTest {
             assertFalse(WorkTraits.isOutputOrPace(id), "$handler must be machine-capped/fixed")
             val scale = StaminaMath.drainScale(isMajestic = false, roleMultiplier = 1.5, machineCapped = !WorkTraits.isOutputOrPace(id))
             near(1.0 / 1.5, scale, 1e-9)
+        }
+        val furnace = net.minecraft.resources.ResourceLocation.parse("cobblemon_dynamics:furnace")
+        assertTrue(WorkTraits.isOutputOrPace(furnace), "CD-STK-08: the furnace handler is pace-scaled since 2.1")
+        near(1.0, StaminaMath.drainScale(roleMultiplier = 1.5, machineCapped = !WorkTraits.isOutputOrPace(furnace)), 1e-9)
+        for (handler in listOf("iron_furnace", "cfb_oven", "clibano", "ie_furnace", "egg_incubator", "pnc_compressor")) {
+            val id = net.minecraft.resources.ResourceLocation.parse("cobblemon_dynamics:$handler")
+            assertFalse(WorkTraits.isOutputOrPace(id), "the Stoker handler $handler of another mod keeps drain / M")
         }
         val st = Stamina()
         val scale = StaminaMath.drainScale(isMajestic = false, roleMultiplier = 1.5, machineCapped = true)

@@ -2208,6 +2208,8 @@ class WorkEngine private constructor(val server: MinecraftServer) {
             laneFree = { pos -> claims.isFree(key(pos), slot.worker.pokemonId) },
             multiplier = eval.combinedMultiplier,
             isAlpha = eval.isAlpha,
+            stamina = slot.worker.stamina,
+            drainScale = drainScale,
         )
     }
 

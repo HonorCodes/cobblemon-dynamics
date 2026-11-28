@@ -26,9 +26,13 @@ object DynamicsTabs {
         },
     )
 
-    /** Every item of the mod, in the tab's order: the Work Leash, the beds by tier, the Charge Cell and the Experience Collector. */
+    /**
+     * Every item of the mod, in the tab's order: the Work Leash, the beds by tier, the Charge Cell, the Experience Collector and the
+     * Archaeological Site.
+     */
     fun items(): List<Item> = listOf(DynamicsItems.WORK_LEASH.get()) +
         BedTier.entries.map { DynamicsBlocks.BED_ITEMS.getValue(it).get() } +
         DynamicsBlocks.CHARGE_CELL_ITEM.get() +
-        DynamicsBlocks.EXPERIENCE_COLLECTOR_ITEM.get()
+        DynamicsBlocks.EXPERIENCE_COLLECTOR_ITEM.get() +
+        DynamicsBlocks.ARCHAEOLOGICAL_SITE_ITEM.get()
 }

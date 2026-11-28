@@ -4,25 +4,28 @@
 Phase 1 (the default): every row outside the TLK, MAG, FAN, TLW, QWK and ART areas and outside PHASE_2_ROWS, cited anywhere in a
 Phase 1 milestone file. PHASE_2_ROWS holds the Quick Work keys of the server config, the INFO lines at load and the shared
 containers of the logistics roles.
-Phase 2: every row of those six areas and of PHASE_2_ROWS, except the later rows of PHASE_3_ROWS, V12_ROWS, V121_ROWS, V122_ROWS
-and V20_ROWS, and each Phase 1 row with a Phase 2 part (the split-row table of the Phase 2 plan index), cited inside a task
-section of a Phase 2 milestone file or of the Phase 2 plan index. A task section runs from a "### Task" heading to the next
-heading of level 1 to 3.
+Phase 2: every row of those six areas and of PHASE_2_ROWS, except the later rows of PHASE_3_ROWS, V12_ROWS, V121_ROWS, V122_ROWS,
+V20_ROWS and V21_ROWS, and each Phase 1 row with a Phase 2 part (the split-row table of the Phase 2 plan index), cited inside a task
+section of a Phase 2 milestone file or of the Phase 2 plan index. A task section runs from a "## Task" or "### Task" heading to
+the next heading of level 1 to 3.
 Phase 3: every row of the LND area, which Phase 1 leaves out, the rows of PHASE_3_ROWS, which Phases 1 and 2 leave out, and
 each earlier row with a Phase 3 part (the split-row table of the Phase 3 plan), cited inside a task section of the Phase 3 plan.
 1.1: every row of the CUL, HRV and CRP areas, which Phase 1 leaves out, the rows of V11_ROWS, which Phase 1 leaves out too, and
 each earlier row with a 1.1 part (the split-row table of the 1.1 plan), cited inside a task section of the 1.1 plan.
 1.2: every row of the OPT, FIX, LUM, XPC, SOU, FRZ, HTR, FUEL, AIR, KIN, FRM and MCH areas, which Phase 1 leaves out, the rows
 of V12_ROWS, which Phase 1 leaves out too, and each earlier row with a 1.2 part (the split-row table of the 1.2 plan), cited
-inside a task section of the 1.2 plan. Every other mode leaves out the rows of V121_ROWS, V121_AREAS, V122_ROWS, V20_AREAS and
-V20_ROWS.
+inside a task section of the 1.2 plan. Every other mode leaves out the rows of V121_ROWS, V121_AREAS, V122_ROWS, V20_AREAS,
+V20_ROWS, V21_AREAS and V21_ROWS.
 1.2.1: the rows of V121_ROWS, new rows in earlier areas, the rows of the PCK area (V121_AREAS), and each earlier row with a
 1.2.1 part (the split-row table of the 1.2.1 plan), cited inside a task section of the 1.2.1 plan.
 1.2.2: the new rows of the 1.2.2 plans, which every other mode leaves out, and each earlier row that they amend or that has a
 1.2.2 part (CD-REL-04 and CD-REL-05), cited inside a task section of a 1.2.2 plan.
 2.0: every row of the TEAM, NAV, PRG, SNT and SHF areas (V20_AREAS), the rows of V20_ROWS (CD-REL-20), and each earlier row with
-a 2.0 part (V20_PARTS, the split-row table of the 2.0 plan), cited inside a task section of the 2.0 plan.
-Usage: py scripts/check_plan_coverage.py [--phase {1,2,3,1.1,1.2,1.2.1,1.2.2,2.0}]
+a 2.0 part (V20_PARTS, the split-row table of the 2.0 plan), except the 2.1 rows of V21_ROWS, cited inside a task section of
+the 2.0 plan.
+2.1: every row of the ARC area (V21_AREAS), the rows of V21_ROWS (the new rows of 2.1 in earlier areas and CD-REL-21), and
+each earlier row with a 2.1 part (V21_PARTS), cited inside a task section of the 2.1 plan.
+Usage: py scripts/check_plan_coverage.py [--phase {1,2,3,1.1,1.2,1.2.1,1.2.2,2.0,2.1}]
 Exit code 0 when every row is cited, 1 otherwise.
 """
 import argparse
@@ -144,6 +147,17 @@ V20_PARTS = (
     "CD-OPT-05", "CD-OPT-07", "CD-OPT-11", "CD-OPT-13", "CD-OPT-14", "CD-OPT-16", "CD-OPT-17",
     "CD-REL-04", "CD-REL-05",
 )
+# 2.1 (R98, R99): the Archaeological Site and the Archaeologist, the Generator knee curve, the Friendship multiplier, the Stoker
+# speed by level, and the 2.1.0 gate.
+PLANS["2.1"] = ("2026-11-28-v2.1-plan.md",)
+V21_AREAS = {"ARC"}
+# The new rows of 2.1 in earlier areas, which every other mode leaves out, and the gate of 2.1.0.
+V21_ROWS = ("CD-BAL-18", "CD-BAL-19", "CD-PRG-17", "CD-STK-08", "CD-REL-21")
+# Earlier rows with a 2.1 part: the rows whose text says what changes since 2.1.
+V21_PARTS = (
+    "CD-GEN-02", "CD-GEN-03", "CD-BAL-01", "CD-BAL-02", "CD-PRG-08", "CD-PRG-09", "CD-PRG-10", "CD-SNT-07",
+    "CD-CFG-03", "CD-STK-02", "CD-PRG-02", "CD-PRG-04",
+)
 ROW = re.compile(r"^\| (CD-([A-Z]+)-\d{2}) \|", re.MULTILINE)
 CITE = re.compile(r"CD-[A-Z]+-\d{2}")
 HEADING = re.compile(r"^#{1,3} ", re.MULTILINE)
@@ -154,11 +168,11 @@ def is_phase_2(row: str, area: str) -> bool:
 
 
 def is_later(row: str, area: str) -> bool:
-    """Work that Phase 1 leaves out: Phase 3 work and the work of 1.1, 1.2, 1.2.1, 1.2.2 and 2.0."""
+    """Work that Phase 1 leaves out: Phase 3 work and the work of 1.1, 1.2, 1.2.1, 1.2.2, 2.0 and 2.1."""
     return (
         area in PHASE_3_AREAS or row in PHASE_3_ROWS or area in V11_AREAS or row in V11_ROWS
         or area in V12_AREAS or row in V12_ROWS or row in V121_ROWS or area in V121_AREAS or row in V122_ROWS
-        or area in V20_AREAS or row in V20_ROWS
+        or area in V20_AREAS or row in V20_ROWS or area in V21_AREAS or row in V21_ROWS
     )
 
 
@@ -177,10 +191,12 @@ def spec_rows(phase: str) -> list[str]:
         return [row for row, area in rows if area in PHASE_3_AREAS] + list(PHASE_3_ROWS) + list(PHASE_3_PARTS)
     if phase == "1.1":
         require_rows(V11_PARTS + V11_ROWS, rows, "V11_PARTS or V11_ROWS")
-        return [row for row, area in rows if area in V11_AREAS and row not in V121_ROWS] + list(V11_ROWS) + list(V11_PARTS)
+        later = V121_ROWS + V21_ROWS
+        return [row for row, area in rows if area in V11_AREAS and row not in later] + list(V11_ROWS) + list(V11_PARTS)
     if phase == "1.2":
         require_rows(V12_PARTS + V12_ROWS, rows, "V12_PARTS or V12_ROWS")
-        return [row for row, area in rows if area in V12_AREAS and row not in V121_ROWS] + list(V12_ROWS) + list(V12_PARTS)
+        later = V121_ROWS + V21_ROWS
+        return [row for row, area in rows if area in V12_AREAS and row not in later] + list(V12_ROWS) + list(V12_PARTS)
     if phase == "1.2.1":
         require_rows(V121_PARTS + V121_ROWS, rows, "V121_PARTS or V121_ROWS")
         return [row for row, area in rows if area in V121_AREAS] + list(V121_ROWS) + list(V121_PARTS)
@@ -189,16 +205,20 @@ def spec_rows(phase: str) -> list[str]:
         return list(V122_ROWS) + list(V122_PARTS)
     if phase == "2.0":
         require_rows(V20_PARTS + V20_ROWS, rows, "V20_PARTS or V20_ROWS")
-        return [row for row, area in rows if area in V20_AREAS] + list(V20_ROWS) + list(V20_PARTS)
+        return [row for row, area in rows if area in V20_AREAS and row not in V21_ROWS] + list(V20_ROWS) + list(V20_PARTS)
+    if phase == "2.1":
+        require_rows(V21_PARTS + V21_ROWS, rows, "V21_PARTS or V21_ROWS")
+        return [row for row, area in rows if area in V21_AREAS] + list(V21_ROWS) + list(V21_PARTS)
     require_rows(PHASE_2_PARTS + PHASE_2_ROWS, rows, "PHASE_2_PARTS or PHASE_2_ROWS")
-    later = PHASE_3_ROWS + V12_ROWS + V121_ROWS + V122_ROWS + V20_ROWS
+    later = PHASE_3_ROWS + V12_ROWS + V121_ROWS + V122_ROWS + V20_ROWS + V21_ROWS
     return [row for row, area in rows if is_phase_2(row, area) and row not in later] + list(PHASE_2_PARTS)
 
 
 def task_sections(text: str) -> str:
-    """The text of every task section: from a '### Task' heading to the next heading of level 1 to 3."""
+    """The text of every task section: from a '## Task' or '### Task' heading to the next heading of level 1 to 3."""
     starts = [m.start() for m in HEADING.finditer(text)] + [len(text)]
-    return "\n".join(text[start:end] for start, end in itertools.pairwise(starts) if text.startswith("### Task ", start))
+    return "\n".join(text[start:end] for start, end in itertools.pairwise(starts)
+                     if text.startswith(("## Task ", "### Task "), start))
 
 
 def cited(plan: pathlib.Path, phase: str) -> set[str]:

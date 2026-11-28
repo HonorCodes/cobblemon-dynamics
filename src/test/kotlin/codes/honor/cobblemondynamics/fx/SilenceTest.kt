@@ -82,6 +82,20 @@ class SilenceTest {
         }
     }
 
+    /** ADR 0025, decision 5: a dig sets the site's state and drops its loot itself, so no archaeology or site source makes a sound. */
+    @Test
+    fun `CD-ARC-06 CD-FX-09 a dig makes no sound, posts no break event and uses no fake player`() {
+        for (path in listOf("handler/archaeology", "site")) {
+            val dir = File(root, "src/main/kotlin/codes/honor/cobblemondynamics/$path")
+            val sources = dir.listFiles { f -> f.extension == "kt" }.orEmpty()
+            assertTrue(sources.isNotEmpty(), "no sources in $path")
+            for (file in sources) {
+                val text = file.readText()
+                for (name in SOUND_CALLS + "BreakEvent" + "FakePlayer") assertFalse(name in text, "${file.name} names $name")
+            }
+        }
+    }
+
     private companion object {
         val CRY = Regex("\"cry\"", RegexOption.IGNORE_CASE)
 

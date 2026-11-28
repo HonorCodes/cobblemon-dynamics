@@ -187,7 +187,7 @@ class SentryTests {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        val umbreon = TestKit.tether(helper, pasture, owner, "umbreon level=10")
+        val umbreon = TestKit.tether(helper, pasture, owner, "umbreon level=10").also { it.pokemon.setFriendship(0, true) }
         var startTick = -1L
         var startFraction = 0.0
         helper.onEachTick {
@@ -221,7 +221,7 @@ class SentryTests {
         val charmanderFurnace = BlockPos(11, 1, 3)
         TestKit.furnace(helper, houndoomFurnace, ItemStack(Items.RAW_IRON, 64))
         TestKit.furnace(helper, charmanderFurnace, ItemStack(Items.RAW_IRON, 64))
-        val umbreon = TestKit.tether(helper, pasture, owner, "umbreon level=10")
+        val umbreon = TestKit.tether(helper, pasture, owner, "umbreon level=10").also { it.pokemon.setFriendship(0, true) }
         val houndoom = TestKit.tether(helper, pasture, owner, "houndoom level=10")
         val charmander = TestKit.tether(helper, pasture, owner, "charmander level=10")
         helper.assertTrue(TestKit.bind(helper, owner, houndoom, houndoomFurnace) != null, "Houndoom did not bind to furnace")

@@ -9,6 +9,7 @@ import codes.honor.cobblemondynamics.client.WorkerTooltipLines
 import codes.honor.cobblemondynamics.command.StaminaReport
 import codes.honor.cobblemondynamics.engine.IdleReason
 import codes.honor.cobblemondynamics.engine.WorkerStatus
+import codes.honor.cobblemondynamics.site.SiteRules
 import java.util.Locale
 
 data class WorkedMachineEntry(val workerName: String, val rolePath: String, val status: WorkerStatus)
@@ -22,6 +23,8 @@ object JadeTooltipRules {
     const val BED_FACTOR = "cobblemon_dynamics.jade.bed.factor"
     const val BED_OCCUPIED = "cobblemon_dynamics.jade.bed.occupied"
     const val BED_FREE = "cobblemon_dynamics.jade.bed.free"
+    const val SITE_READY = "cobblemon_dynamics.jade.site.ready"
+    const val SITE_REGROWS = "cobblemon_dynamics.jade.site.regrows"
 
     fun formatMultiplier(multiplier: Double): String {
         val rounded = String.format(Locale.ROOT, "%.2f", multiplier)
@@ -80,4 +83,11 @@ object JadeTooltipRules {
             TextSpec.Key(BED_FREE)
         },
     )
+
+    /** CD-ARC-14: Ready, or the time until an excavated site is ready, from the [remainingTicks] that the server reads. */
+    fun siteLines(excavated: Boolean, remainingTicks: Long): List<TextSpec> = if (excavated && remainingTicks > 0) {
+        listOf(TextSpec.Key(SITE_REGROWS, listOf(SiteRules.formatTime(remainingTicks))))
+    } else {
+        listOf(TextSpec.Key(SITE_READY))
+    }
 }

@@ -41,6 +41,7 @@ import codes.honor.cobblemondynamics.engine.EngineEvents
 import codes.honor.cobblemondynamics.engine.QuickWork
 import codes.honor.cobblemondynamics.engine.WorkerPush
 import codes.honor.cobblemondynamics.handler.HandlerRegistry
+import codes.honor.cobblemondynamics.handler.archaeology.ArchaeologyHandler
 import codes.honor.cobblemondynamics.handler.capability.FePushHandler
 import codes.honor.cobblemondynamics.handler.capability.FluidFillHandler
 import codes.honor.cobblemondynamics.handler.cobblemon.HealingChargeHandler
@@ -135,6 +136,7 @@ class CobblemonDynamics(modBus: IEventBus, container: ModContainer) {
         // CD-MCH-08: Cobblemon is required, so the Healing Machine's handler registers on every server.
         HandlerRegistry.register(HealingChargeHandler)
         HandlerRegistry.register(SentryHandler)
+        HandlerRegistry.register(ArchaeologyHandler)
         // CD-PLAT-05: no Create class loads without Create, so Create's roles find no handler and switch off (CD-CFG-10).
         if (ModList.get().isLoaded("create")) CreateCompat.register(modBus)
         // CD-QWK-33: each claim compat class loads only when its mod is present.

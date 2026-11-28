@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "tag": "minecraft:decorated_pot_sherds" },
+    { "tag": "minecraft:decorated_pot_sherds" },
+    { "item": "minecraft:brush" },
+    { "tag": "c:sands" },
+    { "tag": "c:sands" },
+    { "tag": "c:sands" },
+    { "tag": "c:gravels" },
+    { "tag": "c:gravels" },
+    { "tag": "c:gravels" }
+  ],
+  "result": { "id": "cobblemon_dynamics:archaeological_site", "count": 1 }
+}

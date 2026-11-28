@@ -73,6 +73,7 @@ class CampfirePotTests {
         }
     }
 
+    /** A Lv1 Stoker at Friendship 0 has S × M = 1, so the pot cooks at 2 × S × M = 2 times its own speed (CD-SNT-07, CD-STK-08). */
     @GameTest(template = "floor_23x10x23", timeoutTicks = 800, batch = "campfire_pot_speed")
     fun cdSnt07StokerDoublesCampfirePotCookingSpeed(helper: GameTestHelper) {
         val owner = TestKit.owner(helper)
@@ -80,7 +81,10 @@ class CampfirePotTests {
         TestKit.workMode(pasture, true)
         val unassisted = placePot(helper, BlockPos(2, 2, 2), lidClosed = true, recipeCount = 8)
         val stoked = placePot(helper, BlockPos(13, 2, 9), lidClosed = true, recipeCount = 8)
-        val charmander = TestKit.tether(helper, pasture, owner, "charmander level=10")
+        val charmander = TestKit.tether(helper, pasture, owner, "charmander level=1").also {
+            it.pokemon.setFriendship(0, true)
+            it.pokemon.shiny = false
+        }
         TestKit.moveTo(helper, charmander, BlockPos(13, 2, 10))
 
         var unassistedFirstAt = -1L

@@ -8,6 +8,7 @@ import codes.honor.cobblemondynamics.compat.mekanism.HeaterMath
 import codes.honor.cobblemondynamics.compat.mekanism.HeaterParams
 import codes.honor.cobblemondynamics.compat.pneumaticcraft.PncHeatMath
 import codes.honor.cobblemondynamics.compat.pneumaticcraft.PncHeaterParams
+import codes.honor.cobblemondynamics.config.EngineSettings
 import codes.honor.cobblemondynamics.handler.capability.GeneratorParams
 import codes.honor.cobblemondynamics.handler.cobblemon.HealingCharge
 import codes.honor.cobblemondynamics.handler.cobblemon.HealingParams
@@ -22,6 +23,8 @@ import codes.honor.cobblemondynamics.handler.tree.LumberjackParams
 import codes.honor.cobblemondynamics.handler.water.FreezePace
 import codes.honor.cobblemondynamics.handler.water.FreezerParams
 import codes.honor.cobblemondynamics.handler.xp.SoulCollectorParams
+import codes.honor.cobblemondynamics.stamina.MoveFacts
+import codes.honor.cobblemondynamics.stamina.WorkTraits
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -36,18 +39,59 @@ class BalanceFilesTest {
     private fun withHandler(handler: String): List<RoleDefinition> = roles.filter { it.handler.toString() == handler }
 
     /** The curve's level is clamped to 1 to 100, so these levels hold every rate that a worker can give. */
-    private fun topRate(params: GeneratorParams): Int =
-        (1..100).maxOf { level -> maxOf(params.fePerTick(level, emptySet()), params.fePerTick(level, params.rareLabels)) }
+    private fun topRate(params: GeneratorParams, traits: Double): Int =
+        (1..100).maxOf { level -> maxOf(params.fePerTick(level, emptySet(), traits), params.fePerTick(level, params.rareLabels, traits)) }
+
+    private val generator: GeneratorParams by lazy { GeneratorParams.of(BuiltInRoles.parse("generator").params) }
+
+    private fun friendship(value: Int): Double = WorkTraits.friendshipFactor(value.toDouble(), EngineSettings.DEFAULT.friendshipMultiplier)
+
+    /** Every trait multiplier of the CD-PRG rows at its default, with Friendship 255 (ADR 0026). */
+    private val everyTrait: Double by lazy {
+        WorkTraits.evaluate(
+            shiny = true,
+            alpha = true,
+            majestic = true,
+            moves = listOf(MoveFacts("thunderbolt", "electric", 90.0, isStatus = false)),
+            roleTypes = setOf("electric"),
+            hasMate = true,
+            outputOrPace = true,
+            friendship = 255,
+        ).combinedMultiplier
+    }
 
     @Test
-    fun `CD-BAL-01 the default Generator tops out below 15,000 FE per tick`() {
+    fun `CD-BAL-01 the default Generator with every trait and Friendship 255 tops out below 150,000 FE per tick`() {
         val generators = withHandler("cobblemon_dynamics:fe_push")
         assertTrue(generators.isNotEmpty(), "no built-in role file uses the FE handler")
         for (role in generators) {
-            val top = topRate(GeneratorParams.of(role.params))
-            assertTrue(top < 15_000, "${role.id} allows $top FE per tick per worker")
+            val top = topRate(GeneratorParams.of(role.params), everyTrait)
+            assertTrue(top < 150_000, "${role.id} allows $top FE per tick per worker")
         }
-        assertEquals(10_000, topRate(GeneratorParams.of(BuiltInRoles.parse("generator").params)))
+        assertEquals(138_590, topRate(generator, everyTrait))
+        assertEquals(41_400, topRate(generator, 1.0))
+    }
+
+    /** AE2 19.2.19: a small network draws 42 FE/t at idle and 82 FE/t while it crafts (ADR 0026). */
+    @Test
+    fun `CD-BAL-18 one Lv75 Generator never runs a small AE2 network, and 3 at Friendship 0 run it while it crafts`() {
+        val atZero = generator.fePerTick(75, emptySet(), friendship(0))
+        val atFull = generator.fePerTick(75, emptySet(), friendship(255))
+        assertEquals(31, atZero)
+        assertEquals(39, atFull)
+        assertTrue((0..255).all { generator.fePerTick(75, emptySet(), friendship(it)) < 42 }, "one Lv75 worker runs the network")
+        assertEquals(93, 3 * atZero)
+        assertTrue(3 * atZero >= 82, "3 Lv75 workers give ${3 * atZero} FE per tick")
+    }
+
+    /** Mekanism 10.7.19: a fission reactor with a turbine at 1 mB/t of fuel gives about 80,000 FE/t (ADR 0026). */
+    @Test
+    fun `CD-BAL-19 a Lv100 shiny majestic legendary Generator at Friendship 255 out-performs a fission reactor at 1 mB per tick`() {
+        val m = WorkTraits.evaluate(shiny = true, majestic = true, labels = setOf("legendary"), outputOrPace = true, friendship = 255)
+        assertEquals(2.0 * 1.15 * 1.35 * 1.25, m.combinedMultiplier, 1e-9)
+        val fe = generator.fePerTick(100, m.combinedMultiplier)
+        assertEquals(80_342, fe)
+        assertTrue(fe > 80_000, "the worker gives $fe FE per tick")
     }
 
     /** One AE2 Growth Accelerator gives its neighbors 1 random tick per 10 ticks with AE2's default config. */

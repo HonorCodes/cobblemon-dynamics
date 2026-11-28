@@ -13,10 +13,10 @@ and crops of many other mods, such as Immersive Engineering, Mekanism and Botany
 
 ## Status
 
-**Version 2.0.0** is the current release. Download it from the
+**Version 2.1.0** is the current release. Download it from the
 [GitHub releases](https://github.com/HonorCodes/cobblemon-dynamics/releases) or CurseForge. The design is in the
 [spec sheet](docs/plans/2026-11-09-v1-spec-sheet.md), and the release plan is the
-[2.0 plan](docs/plans/2026-11-28-v2.0-plan.md).
+[2.1 plan](docs/plans/2026-11-28-v2.1-plan.md).
 
 ## How it works
 
@@ -110,6 +110,7 @@ types together.
 | Bug | Lumberjack | A natural tree, which it fells with its leaves and replants, with a full 2×2 for a big tree | Aerial Ace | Leash only |
 | Ice | Freezer | Surface water, which it ices over on top within 5 blocks of itself | Ice Beam | Auto, no Quick Work |
 | Dark | Sentry | Its own Work Mode pasture, keeping natural monster spawns out of the work area | Snarl | Auto only, no leash, no Quick Work |
+| Ground | Archaeologist | An [Archaeological Site](#archaeological-site), which it digs for archaeology loot and Cobblemon fossils, after any free crop that needs to grow | Bulldoze, Sand Attack dust | Auto |
 
 A worker of an **Auto** role takes the nearest free target on its own. It also takes a
 Work Leash binding or a Quick Work order, except the Healer, the Picker, the Freezer and
@@ -122,12 +123,15 @@ role. The [role catalog](docs/roles.md) covers all 18 types, including later ide
 
 Cobblemon are a strong early-game and midgame power source, and a fleet of them can
 compete. No single Cobblemon replaces an engineering problem that you are meant to
-solve. For example, a level-100 Generator makes 5,000 FE/t, a level-100 legendary makes
-10,000 FE/t, and a small Extreme Reactors reactor makes about 15,000 FE/t. The
-[progression](#progression-slacking-off-and-pasture-shelf) multipliers raise these
-figures. Roles on machines that cap their own output, such as water wheels, windmills,
-the Wind Generator of Mekanism and the windmill and the watermill of Immersive
-Engineering, are exempt: a worker raises each only up to the machine's own maximum. See
+solve. The Generator's output follows a curve with a knee at level 75: a small AE2 network
+needs 2 or 3 level-75 Generators, a level-100 Generator makes 20,700 FE/t and a level-100
+legendary makes 41,400 FE/t. Only a level-100 legendary that is also shiny and majestic,
+with full Friendship, out-performs a Mekanism fission reactor at 1 mB/t (about 80,000
+FE/t), and bigger reactors stay ahead
+([ADR 0026](docs/adr/0026-generator-rebalance-against-ae2-and-mekanism.md)). Roles on
+machines that cap their own output, such as water wheels, windmills, the Wind Generator of
+Mekanism and the windmill and the watermill of Immersive Engineering, are exempt: a worker
+raises each only up to the machine's own maximum. See
 [ADR 0010](docs/adr/0010-balance-rule.md).
 
 ## Work Stamina, beds and healers
@@ -148,7 +152,7 @@ The spec sheet areas STA, BED and HEAL hold the exact rules and numbers.
 
 ## Progression, Slacking Off and Pasture Shelf
 
-- **Traits and multipliers.** Shiny (`×1.15`), Alpha (`×1.25`, `+25%` Work Stamina capacity and `+1` area crop/fruit/water cell), Majestic (`×1.35` and `15%` slower drain, with zero hard dependency on Cobblemon Majesty), Move Mastery (`×1.20` for a `power >= 60` matching-type damaging move or a `mastery_moves` entry, playing the move's silent animation and particles), Mate (`×1.15` and `×1.5` passive Friendship for a male+female species or counterpart pair in one pasture), and Rare (`×2.0` for `legendary` or `mythical`) stack multiplicatively across output-scaled and pace-scaled roles. On machine-capped roles (`Stoker`, `Brew Stoker`, `Brewer`, `Wheel Driver`, `Cranker`, `Tailwind`, `Fan Catalyst`, `Sentry` and `Healer`), the combined multiplier divides Work Stamina drain (`drain / M`), and a `Stoker` with `M >= 1.5` also adds bonus furnace cook ticks.
+- **Traits and multipliers.** Shiny (`×1.15`), Alpha (`×1.25`, `+25%` Work Stamina capacity and `+1` area crop/fruit/water cell), Majestic (`×1.35` and `15%` slower drain, with zero hard dependency on Cobblemon Majesty), Move Mastery (`×1.20` for a `power >= 60` matching-type damaging move or a `mastery_moves` entry, playing the move's silent animation and particles), Mate (`×1.15` and `×1.5` passive Friendship for a male+female species or counterpart pair in one pasture), and Rare (`×2.0` for `legendary` or `mythical`) stack multiplicatively across output-scaled and pace-scaled roles. Friendship multiplies every worker too, up to `×1.25` at 255 (`progression.friendshipMultiplier`), and a `Stoker` makes a furnace cook at `S × M` times its speed, from `1×` at level 1 to `8×` at level 100. On machine-capped roles (`Brew Stoker`, `Brewer`, `Wheel Driver`, `Cranker`, `Tailwind`, `Fan Catalyst`, `Sentry`, `Healer`, and the `Stoker` on the machines of other mods), the combined multiplier divides Work Stamina drain (`drain / M`).
 - **Work XP and Friendship.** Working workers earn passive Cobblemon XP (`4 + level / 15` per minute up to `maxPokemonLevel`, with `0` EVs) and passive Friendship (`+1` per 10 minutes, or `+2` beside an online owner or pasture mate).
 - **Slacking Off.** Pasture workers occasionally take a short `Slacking Off...` break inside the work area while keeping their claim; diligent Natures, higher-tier Dynamics beds and higher Friendship reduce the roll chance.
 - **Pasture Shelf, wireframe and idle reasons.** The fold-out Pasture Shelf beside Cobblemon's pasture screen holds **Work Mode**, **Work Radius** (`4`, `8`, `12`, `16`, clamped to `workArea.maxHorizontalRadius`), **Show Work Area** (a persistent 3D wireframe of the work area) and **Access Lock**. Pasture slot tooltips and Work Leash head-bars show active trait badges and why a non-working Cobblemon is waiting.
@@ -183,6 +187,25 @@ orbs of a player's death for 5 minutes.
 The spec sheet areas XPC and SOU hold the exact rules. See
 [the player guide](docs/player-guide.md#experience-collector) and
 [ADR 0018](docs/adr/0018-experience-collector-and-soul-collector.md).
+
+## Archaeological Site
+
+The **Archaeological Site** is a craftable block of packed sand in the style of suspicious sand. A
+Ground-type **Archaeologist** in a Work Mode pasture digs it for the loot of the vanilla archaeology sites and the
+fossils, evolution items and seeds of Cobblemon. A dig finds an item 1 time in 2, and 1 find in 100 is rare. The biome
+of the site picks the loot: cold, ocean, desert or the trail ruins elsewhere. After a dig the site regrows in 4 hours of
+game time (the server config key `archaeologySite.regenTicks`), and you can place as many sites as you like.
+
+- Each dig costs a large share of Work Stamina: 75% at level 1, 25% at level 100, and less with the trait
+  multipliers, for example 12.5% for a level 100 legendary. A worker with less Work Stamina than a dig costs rests first.
+- A Ground-type keeps its crops first: it digs only while no free crop of its work area needs to grow. A Work Leash
+  binding keeps it at one site.
+- Only a Cobblemon digs a site. A brush does nothing to it, and a broken site keeps its regrowth time on the item.
+- **Recipe:** shapeless, any 2 pottery sherds (the sherds of Cobblemon and of other mods included), 1 brush, 3 sand and
+  3 gravel.
+
+The spec sheet area ARC holds the exact rules. See [the player guide](docs/player-guide.md#archaeological-site) and
+[ADR 0025](docs/adr/0025-archaeological-site-and-archaeologist.md).
 
 ## Farming
 
@@ -358,7 +381,7 @@ NAV, PRG, SNT and SHF, and the row CD-MUS-07, hold the exact compatibility rules
 
 | Document | Contents |
 | --- | --- |
-| [docs/player-guide.md](docs/player-guide.md) | How to play: Work Mode, the Pasture Shelf, the Work Leash, Quick Work, land claims, Work Stamina, beds, healers, progression, the Charge Cell, the Experience Collector, farming, every role, config, commands, other mods and known limits |
+| [docs/player-guide.md](docs/player-guide.md) | How to play: Work Mode, the Pasture Shelf, the Work Leash, Quick Work, land claims, Work Stamina, beds, healers, progression, the Charge Cell, the Experience Collector, the Archaeological Site, farming, every role, config, commands, other mods and known limits |
 | [docs/modpack-integration.md](docs/modpack-integration.md) | For pack and server maintainers: dependencies, server defaults, claim mods, farming roles, the mods that the roles support with their tags and load lines, mixins, payloads, saved data and what is tested |
 | [docs/testing/manual-checklist.md](docs/testing/manual-checklist.md) | The manual play-test checklist for the Demo rows |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, data flow, integration points, art and milestones |
@@ -394,6 +417,8 @@ Architecture decision records:
 | [0022](docs/adr/0022-surface-spots-voxel-sight-and-zone-tether.md) | Surface spots, voxel-ray sight and idle zone tether |
 | [0023](docs/adr/0023-variant-mastery-mate-and-work-progression.md) | Variant, Move Mastery and Mate multipliers, Slacking Off and Work XP |
 | [0024](docs/adr/0024-dark-sentry-pasture-shelf-and-jade.md) | Dark Sentry, Campfire Pot, Pasture Shelf and Jade |
+| [0025](docs/adr/0025-archaeological-site-and-archaeologist.md) | The Archaeological Site and the Ground-type Archaeologist |
+| [0026](docs/adr/0026-generator-rebalance-against-ae2-and-mekanism.md) | The Generator rebalanced against AE2 and Mekanism, Friendship, and Stoker speed |
 
 ## Contributing
 

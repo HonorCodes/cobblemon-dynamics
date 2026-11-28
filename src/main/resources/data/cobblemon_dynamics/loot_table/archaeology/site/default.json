@@ -1,0 +1,237 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 100
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 78,
+          "value": {
+            "type": "minecraft:archaeology",
+            "pools": [
+              {
+                "rolls": 1,
+                "entries": [
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "minecraft:archaeology/trail_ruins_common"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_birch_tree"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_dripstone_oasis"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_enhydro_agate"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_eroded_pillar"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_lush_den"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_mossy_pond"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_mud_pit"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_oak_tree"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_powdered_deposit"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_preserved_skeleton"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_rooted_pit"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_spruce_tree"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/common/prehistoric_suspicious_mound"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 21,
+          "value": {
+            "type": "minecraft:archaeology",
+            "pools": [
+              {
+                "rolls": 1,
+                "entries": [
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_birch_tree"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_dripstone_oasis"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_enhydro_agate"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_eroded_pillar"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_lush_den"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_mossy_pond"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_mud_pit"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_oak_tree"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_powdered_deposit"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_preserved_skeleton"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_rooted_pit"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_spruce_tree"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/uncommon/prehistoric_suspicious_mound"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "minecraft:loot_table",
+          "weight": 1,
+          "value": {
+            "type": "minecraft:archaeology",
+            "pools": [
+              {
+                "rolls": 1,
+                "entries": [
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "minecraft:archaeology/trail_ruins_rare"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/armor_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/bird_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/claw_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/cover_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/dino_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/dome_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/drake_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/fish_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/helix_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/jaw_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/old_amber_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/plume_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/root_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/sail_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/skull_fossil"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/galar_top_fossils"
+                  },
+                  {
+                    "type": "minecraft:loot_table",
+                    "value": "cobblemon:fossils/rare/galar_bottom_fossils"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cobblemon_dynamics:archaeology/site/default"
+}

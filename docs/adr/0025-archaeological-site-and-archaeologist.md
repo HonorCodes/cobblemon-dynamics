@@ -28,12 +28,13 @@ Work Stamina, and the rare loot is about a tenth as likely as at a natural site.
 3. **The role.** `archaeologist.json` registers the handler `cobblemon_dynamics:archaeology` for the `ground` type,
    with `auto_assign: true`, `priority: 0` and `range: 6.0`. The Work Leash binds it, and Quick Work orders it. The
    effect plays the first of the poser animations `bulldoze`, `physical` and `special` that the model has, with the
-   Sand Attack particles of Cobblemon (`cobblemon:sandattack_actor`, `cobblemon:sandattack_impact`). No Cobblemon model
+   silent Sand Attack particles of Cobblemon (`cobblemon:sandattack_residual`, `cobblemon:sandattack_impactresidual`;
+   `sandattack_actor` and `sandattack_impact` play a sound). No Cobblemon model
    has a `dig` or `sandattack` animation.
 4. **Crops first.** Role selection sorts targets by distance first, and `priority` only orders roles on one target, so
    `priority` cannot keep a Ground-type on its crops. A new optional role-file field `defers_to` (a list of role ids)
    makes the assigner drop the candidates of a role while the worker has a free candidate of a listed role.
-   `archaeologist.json` sets `"defers_to": ["cobblemon_dynamics:cultivator", "cobblemon_dynamics:pot_cultivator"]`. A
+   `archaeologist.json` sets `"defers_to": ["cobblemon_dynamics:cultivator", "cobblemon_dynamics:cultivator_botanypots"]`. A
    Work Leash binding ignores `defers_to`.
 5. **The dig.** A dig takes `dig_ticks` (role param, default `60`) of `Working`. At its end, the handler rolls the
    site's theme table with `LootContextParamSets.ARCHAEOLOGY` (origin and the worker as `THIS_ENTITY`), drops the items
@@ -92,7 +93,7 @@ Work Stamina, and the rare loot is about a tenth as likely as at a natural site.
   Ground-types grows with the number of sites.
 - `defers_to` is a general field. Later roles can use it to share a type with a role that must come first.
 - The loot is data. Packs can rebalance the themes and weights with no code.
-- A new block, block entity, data component, recipe, 4 loot tables, 4 biome tags, 2 textures, a role file and a config
+- A new block, block entity, data component, recipe, 4 loot tables, 3 biome tags, 2 textures, a role file and a config
   key join the save and network surface. The block entity saves only `readyAt`.
 
 ## Alternatives considered

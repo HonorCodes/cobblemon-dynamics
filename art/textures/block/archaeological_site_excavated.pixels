@@ -1,0 +1,26 @@
+# archaeological_site_excavated: drawn by hand, the same sand face with an empty dug hollow
+size 16 16
+palette
+  a #d8c08c sand
+  b #e9d9a8 light grain
+  c #c2a46c dark grain
+  d #a4864f shadow
+  g #8a6b3d deep hollow
+  h #b89a62 hollow wall
+pixels
+aabaaacaaaabaaca
+acaaabaabaaacaaa
+aaaaaaaaaacaaaab
+abaacbbbbbbaaaca
+aaaabhhhhhhbaaaa
+aacbhddddddhbaba
+aaabhdggggdhbaaa
+abacbhdggggdhbaa
+aaaabhdggggdhbca
+acabahddgggdhbaa
+aaaaabhddddhbaaa
+abaacabhhhhbaaca
+aaaaaaabbbbaaaaa
+acaaaaaaaacaaaaa
+aaabacaaaaaacaab
+abaaaaacaaaaacaa

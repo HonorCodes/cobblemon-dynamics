@@ -145,7 +145,7 @@ class QuickWorkTests {
         for (x in -2..2) helper.setBlock(SHELVED.offset(x, 0, -2), Blocks.BOOKSHELF)
         for (z in -1..1) helper.setBlock(SHELVED.offset(-2, 0, z), Blocks.BOOKSHELF)
         val owner = TestKit.listedOwner(helper, OWNER)
-        val clefairy = TestKit.partyPokemon(owner, "clefairy level=50")
+        val clefairy = TestKit.partyPokemon(owner, "clefairy level=50").also { it.setFriendship(0, true) }
         val enchanter = TestKit.owner(helper, "enchanter")
         sendOutAt(helper, owner, clefairy, A)
         var step = "waiting"

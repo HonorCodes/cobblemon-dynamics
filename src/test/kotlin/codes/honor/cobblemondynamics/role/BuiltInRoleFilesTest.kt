@@ -56,6 +56,7 @@ class BuiltInRoleFilesTest {
         "soul_collector" to Row("cobblemon_dynamics:soul_collector", setOf("ghost"), false, 0, "nightshade"),
         "picker" to Row("cobblemon_dynamics:picker", setOf("bug", "flying"), true, 0, "bugbite"),
         "sentry" to Row("cobblemon_dynamics:sentry", setOf("dark"), true, 0, "snarl"),
+        "archaeologist" to Row("cobblemon_dynamics:archaeology", setOf("ground"), true, 0, "bulldoze"),
         "stoker_immersiveengineering" to Row("cobblemon_dynamics:ie_furnace", setOf("fire"), true, 0, "ember"),
         "wheel_driver_immersiveengineering" to Row("cobblemon_dynamics:ie_watermill", setOf("water"), true, 0, "watergun"),
         "tailwind_immersiveengineering" to Row("cobblemon_dynamics:ie_windmill", setOf("flying"), false, 0, "gust"),
@@ -867,5 +868,55 @@ class BuiltInRoleFilesTest {
         assertTrue(files.none { "campfire" in it.name })
         val furnaceRoles = files.filter { BuiltInRoles.parse(it).handler.toString() == "cobblemon_dynamics:furnace" }
         assertEquals(listOf("stoker.json"), furnaceRoles.map { it.name })
+    }
+
+    /**
+     * CD-ARC-03: the Archaeologist digs sites on its own and on a binding, after any free Cultivator target. It takes Quick Work orders,
+     * as an auto-assign role with no `quick_work` key does, and a dig takes 60 ticks of Working (CD-ARC-06).
+     */
+    @Test
+    fun `CD-ARC-03 the Archaeologist is an auto-assigned Ground role that defers to both Cultivators`() {
+        val role = BuiltInRoles.parse("archaeologist")
+        assertEquals("cobblemon_dynamics:archaeology", role.handler.toString())
+        assertEquals(setOf("ground"), role.types)
+        assertTrue(role.autoAssign)
+        assertEquals(0, role.priority)
+        assertEquals(6.0, role.range)
+        assertTrue(role.leash)
+        assertNull(role.quickWork)
+        assertEquals(
+            setOf("cobblemon_dynamics:cultivator", "cobblemon_dynamics:cultivator_botanypots"),
+            role.defersTo.map {
+                it.toString()
+            }.toSet(),
+        )
+        assertEquals(60, role.params.get("dig_ticks")?.asInt)
+        assertTrue(RoleSelection.isEligible(role, listOf("ground")), "Sandile")
+        assertTrue(RoleSelection.isEligible(role, listOf("rock", "ground")), "Onix")
+        assertFalse(RoleSelection.isEligible(role, listOf("rock")), "Geodude")
+    }
+
+    /**
+     * CD-ARC-03, CD-FX-09: Cobblemon's `sandattack` timeline emits `sandattack_actor` and `sandattack_residual` from the user, and
+     * `sandattack_impact` and `sandattack_impactresidual` on the target. The files of `sandattack_actor` and `sandattack_impact` play a
+     * sound on creation, and work is silent, so the role sends only the two residual particles, as Telekinesis sends only its spiral.
+     */
+    @Test
+    fun `CD-ARC-03 CD-FX-04 the Archaeologist bulldozes with the silent Sand Attack particles`() {
+        val effect = BuiltInRoles.parse("archaeologist").effect
+        assertEquals(listOf("bulldoze", "physical", "special"), effect.animations)
+        val sand = MoveTimeline.read("sandattack")
+        assertEquals(sand.userParticles - "cobblemon:sandattack_actor", effect.actorParticles.map { it.toString() })
+        assertEquals(sand.targetParticles - "cobblemon:sandattack_impact", effect.targetParticles.map { it.toString() })
+        assertEquals(listOf("cobblemon:sandattack_residual"), effect.actorParticles.map { it.toString() })
+        assertEquals(listOf("cobblemon:sandattack_impactresidual"), effect.targetParticles.map { it.toString() })
+    }
+
+    /** CD-ARC-04: `defers_to` is optional, and no other built-in role file sets it. */
+    @Test
+    fun `CD-ARC-04 only the Archaeologist role file sets defers_to`() {
+        val files = BuiltInRoles.dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty()
+        val deferring = files.filter { BuiltInRoles.parse(it).defersTo.isNotEmpty() }.map { it.name }
+        assertEquals(listOf("archaeologist.json"), deferring)
     }
 }

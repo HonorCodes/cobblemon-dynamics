@@ -98,4 +98,23 @@ class WorkTraitsTest {
         assertEquals(1.0, offType.combinedMultiplier, 1e-9)
         assertFalse(offType.hasMastery)
     }
+
+    @Test
+    fun `CD-PRG-17 Friendship gives 1_0 at 0, 1_125 at 127_5, 1_25 at 255, and 1_0 everywhere when the key is 1_0`() {
+        assertEquals(1.0, WorkTraits.friendshipFactor(0.0, 1.25), 1e-9)
+        assertEquals(1.125, WorkTraits.friendshipFactor(127.5, 1.25), 1e-9)
+        assertEquals(1.25, WorkTraits.friendshipFactor(255.0, 1.25), 1e-9)
+        assertEquals(1.25, WorkTraits.friendshipFactor(400.0, 1.25), 1e-9)
+        assertEquals(1.0, WorkTraits.friendshipFactor(-10.0, 1.25), 1e-9)
+        for (f in listOf(0.0, 50.0, 127.5, 255.0)) assertEquals(1.0, WorkTraits.friendshipFactor(f, 1.0), 1e-9, "friendship $f")
+
+        assertEquals(1.0, WorkTraits.evaluate(settings = s, friendship = 0).combinedMultiplier, 1e-9)
+        assertEquals(1.25, WorkTraits.evaluate(settings = s, friendship = 255).combinedMultiplier, 1e-9)
+        assertEquals(1.15 * 1.25, WorkTraits.evaluate(shiny = true, settings = s, friendship = 255).combinedMultiplier, 1e-9)
+        val one = s.copy(friendshipMultiplier = 1.0)
+        assertEquals(1.0, WorkTraits.evaluate(settings = one, friendship = 255).combinedMultiplier, 1e-9)
+        val five = s.copy(friendshipMultiplier = 5.0)
+        assertEquals(5.0, WorkTraits.evaluate(settings = five, friendship = 255).combinedMultiplier, 1e-9)
+        assertEquals(0, WorkTraits.evaluate(settings = s, friendship = 255).flags)
+    }
 }

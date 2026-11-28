@@ -33,11 +33,13 @@ object ServerConfig {
     private val quickWorkLeashRange: ModConfigSpec.IntValue
     private val maxWorkersPerContainer: ModConfigSpec.IntValue
     private val experienceCollectorCapacity: ModConfigSpec.IntValue
+    private val archaeologySiteRegenTicks: ModConfigSpec.IntValue
     private val shinyMultiplier: ModConfigSpec.DoubleValue
     private val alphaMultiplier: ModConfigSpec.DoubleValue
     private val majesticMultiplier: ModConfigSpec.DoubleValue
     private val moveMasteryMultiplier: ModConfigSpec.DoubleValue
     private val mateMultiplier: ModConfigSpec.DoubleValue
+    private val friendshipMultiplier: ModConfigSpec.DoubleValue
     private val workXpEnabled: ModConfigSpec.BooleanValue
     private val friendshipEnabled: ModConfigSpec.BooleanValue
     private val baseSlackChance: ModConfigSpec.DoubleValue
@@ -231,6 +233,15 @@ object ServerConfig {
         )
         b.pop()
 
+        b.comment("The Archaeological Site block.").push("archaeologySite")
+        archaeologySiteRegenTicks = b.int(
+            "regenTicks",
+            d.archaeologySiteRegenTicks,
+            ConfigRanges.SITE_REGEN_TICKS,
+            "Game ticks from a dig until the site is ready again. 288000 is 4 hours. A change applies to the next dig of each site.",
+        )
+        b.pop()
+
         b.comment("Variant, Move Mastery, Mate, Work XP, Friendship and Slacking progression.").push("progression")
         shinyMultiplier = b.double(
             "shinyMultiplier",
@@ -261,6 +272,12 @@ object ServerConfig {
             d.mateMultiplier,
             ConfigRanges.PROGRESSION_MULTIPLIER,
             "Work multiplier of a pastured worker whose pasture holds a male and female pair of its species or counterpart.",
+        )
+        friendshipMultiplier = b.double(
+            "friendshipMultiplier",
+            d.friendshipMultiplier,
+            ConfigRanges.PROGRESSION_MULTIPLIER,
+            "Work multiplier of a worker with full Friendship (255). Lower Friendship gives a share of it, and 0 gives 1.0.",
         )
         workXpEnabled = b.comment("Grant EV-free Cobblemon XP for sustained Working time.")
             .define("workXpEnabled", d.workXpEnabled)
@@ -317,11 +334,13 @@ object ServerConfig {
         quickWorkLeashRange = quickWorkLeashRange.get(),
         maxWorkersPerContainer = maxWorkersPerContainer.get(),
         experienceCollectorCapacity = experienceCollectorCapacity.get(),
+        archaeologySiteRegenTicks = archaeologySiteRegenTicks.get(),
         shinyMultiplier = shinyMultiplier.get(),
         alphaMultiplier = alphaMultiplier.get(),
         majesticMultiplier = majesticMultiplier.get(),
         moveMasteryMultiplier = moveMasteryMultiplier.get(),
         mateMultiplier = mateMultiplier.get(),
+        friendshipMultiplier = friendshipMultiplier.get(),
         workXpEnabled = workXpEnabled.get(),
         friendshipEnabled = friendshipEnabled.get(),
         baseSlackChance = baseSlackChance.get(),

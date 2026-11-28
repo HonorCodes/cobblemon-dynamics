@@ -2,6 +2,7 @@ package codes.honor.cobblemondynamics.handler
 
 import codes.honor.cobblemondynamics.engine.WorkArea
 import codes.honor.cobblemondynamics.role.RoleDefinition
+import codes.honor.cobblemondynamics.stamina.Stamina
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.cobblemon.mod.common.pokemon.Pokemon
 import net.minecraft.core.BlockPos
@@ -196,6 +197,13 @@ class WorkContext(
     val laneFree: (BlockPos) -> Boolean = { false },
     val multiplier: Double = 1.0,
     val isAlpha: Boolean = false,
+    /**
+     * The worker's Work Stamina, which a handler that costs a share of it per use reads and spends (CD-ARC-07, CD-ARC-08). Null for a
+     * context with no worker state.
+     */
+    val stamina: Stamina? = null,
+    /** The scale of the worker's Work Stamina drain on this role: Majestic, Nocturnal and, for a machine-capped role, `1 / M` (CD-PRG-10). */
+    val drainScale: Double = 1.0,
 )
 
 /**

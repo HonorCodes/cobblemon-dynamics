@@ -47,6 +47,7 @@ object RoleCodec {
         val masteryMoves: List<String>,
         val rareMultiplier: Optional<Double>,
         val rareLabels: Optional<List<String>>,
+        val defersTo: List<ResourceLocation>,
     )
 
     private val BODY: Codec<Body> = RecordCodecBuilder.create { i ->
@@ -65,6 +66,7 @@ object RoleCodec {
             Codec.STRING.listOf().optionalFieldOf("mastery_moves", emptyList()).forGetter { it.masteryMoves },
             Codec.DOUBLE.optionalFieldOf(RARE_MULTIPLIER).forGetter { it.rareMultiplier },
             Codec.STRING.listOf().optionalFieldOf(RARE_LABELS).forGetter { it.rareLabels },
+            ResourceLocation.CODEC.listOf().optionalFieldOf("defers_to", emptyList()).forGetter { it.defersTo },
         ).apply(i, ::Body)
     }
 
@@ -111,6 +113,7 @@ object RoleCodec {
                         rareMultiplier = b.rareMultiplier.orElseGet { rareMultiplierFrom(params) },
                         rareLabels = b.rareLabels.map { list -> list.map { it.lowercase() }.toSet() }
                             .orElseGet { rareLabelsFrom(params) },
+                        defersTo = b.defersTo.toSet(),
                     ),
                 )
             }

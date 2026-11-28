@@ -8,6 +8,9 @@ import codes.honor.cobblemondynamics.engine.WorkerStatus
 import codes.honor.cobblemondynamics.id
 import codes.honor.cobblemondynamics.pasture.PastureAdapter
 import codes.honor.cobblemondynamics.registry.DynamicsAttachments
+import codes.honor.cobblemondynamics.site.ArchaeologySiteBlock
+import codes.honor.cobblemondynamics.site.ArchaeologySiteBlockEntity
+import codes.honor.cobblemondynamics.site.SiteState
 import codes.honor.cobblemondynamics.stamina.RecoveryRule
 import com.cobblemon.mod.common.block.PastureBlock
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
@@ -93,6 +96,8 @@ private object BlockJadeProvider : IBlockComponentProvider, IServerDataProvider<
     private const val TAG_PASTURE_WORKERS = "cd_workers"
     private const val TAG_BED_FACTOR = "cd_bed_factor"
     private const val TAG_BED_SLEEPER = "cd_sleeper"
+    private const val TAG_SITE_EXCAVATED = "cd_site_excavated"
+    private const val TAG_SITE_REMAINING = "cd_site_remaining"
     private const val TAG_WORKED_BY = "cd_worked_by"
     private const val TAG_WORKER_NAME = "name"
     private const val TAG_WORKER_ROLE = "role"
@@ -126,6 +131,11 @@ private object BlockJadeProvider : IBlockComponentProvider, IServerDataProvider<
                 data.putString(TAG_BED_SLEEPER, sleeper.string)
             }
         }
+        if (block is ArchaeologySiteBlock) {
+            val site = level.getBlockEntity(pos) as? ArchaeologySiteBlockEntity
+            data.putBoolean(TAG_SITE_EXCAVATED, accessor.blockState.getValue(SiteState.EXCAVATED))
+            data.putLong(TAG_SITE_REMAINING, site?.remaining(level.gameTime) ?: 0)
+        }
         if (engine != null) {
             val worked = engine.workedAt(level, pos)
             if (worked.isNotEmpty()) {
@@ -156,6 +166,10 @@ private object BlockJadeProvider : IBlockComponentProvider, IServerDataProvider<
         if (accessor.block is BedBlock && serverData.contains(TAG_BED_FACTOR, Tag.TAG_INT.toInt())) {
             val sleeper = serverData.getString(TAG_BED_SLEEPER).takeIf { it.isNotEmpty() }
             val lines = JadeTooltipRules.bedLines(serverData.getInt(TAG_BED_FACTOR), sleeper)
+            for (spec in lines) tooltip.add(spec.toComponent())
+        }
+        if (accessor.block is ArchaeologySiteBlock && serverData.contains(TAG_SITE_REMAINING, Tag.TAG_LONG.toInt())) {
+            val lines = JadeTooltipRules.siteLines(serverData.getBoolean(TAG_SITE_EXCAVATED), serverData.getLong(TAG_SITE_REMAINING))
             for (spec in lines) tooltip.add(spec.toComponent())
         }
         if (serverData.contains(TAG_WORKED_BY, Tag.TAG_LIST.toInt())) {

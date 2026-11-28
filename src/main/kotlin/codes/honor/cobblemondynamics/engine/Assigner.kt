@@ -4,6 +4,7 @@ import codes.honor.cobblemondynamics.claim.TargetKey
 import codes.honor.cobblemondynamics.config.EngineSettings
 import codes.honor.cobblemondynamics.role.RoleDefinition
 import codes.honor.cobblemondynamics.role.RoleSelection
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.phys.Vec3
 import java.util.UUID
 
@@ -80,23 +81,44 @@ object Assigner {
         isMajestic = w.isMajestic,
     )
 
-    /** The free targets nearest first, each with its role. The role of a candidate is asked only when the walk reaches it. */
+    /**
+     * The free targets nearest first, each with its role. The role of a candidate is asked only when the walk reaches it. CD-ARC-04: a
+     * role that defers to others counts only while no free target has demand for a role that it names and that the worker may take.
+     */
     private fun options(
         w: WorkerView,
         autoTypes: Set<String>,
         candidates: List<CandidateView>,
         isFree: (TargetKey) -> Boolean,
-    ): Sequence<Pair<CandidateView, RoleDefinition>> = candidates.asSequence()
-        .filter { isFree(it.key) && !w.isSkipped(it.key) }
-        .sortedWith(nearestTo(w))
-        .mapNotNull { candidate -> roleFor(autoTypes, candidate)?.let { candidate to it } }
+    ): Sequence<Pair<CandidateView, RoleDefinition>> {
+        val free = candidates.filter { isFree(it.key) && !w.isSkipped(it.key) }
+        val deferred = HashMap<ResourceLocation, Boolean>()
+        val defers = { role: RoleDefinition ->
+            role.defersTo.isNotEmpty() && deferred.getOrPut(role.id) { free.any { offers(it, autoTypes, role.defersTo) } }
+        }
+        return free.asSequence()
+            .sortedWith(nearestTo(w))
+            .mapNotNull { candidate -> roleFor(autoTypes, candidate, defers)?.let { candidate to it } }
+    }
 
-    /** CD-ASG-05, CD-ASG-22: a role whose auto-assign flag is false never counts. CD-ASG-16: a role with demand comes first. */
-    private fun roleFor(autoTypes: Set<String>, candidate: CandidateView): RoleDefinition? = RoleSelection.withWork(
-        candidate.roles.filter { it.autoAssign && RoleSelection.isEligible(it, autoTypes) && candidate.mayClaimRole(it) },
-        autoTypes.toList(),
-        hasDemand = candidate.demandOf,
-    )
+    /** CD-ARC-04: [candidate] holds a role of [ids] that the worker may take there and that has demand. */
+    private fun offers(candidate: CandidateView, autoTypes: Set<String>, ids: Set<ResourceLocation>): Boolean = candidate.roles.any {
+        it.isNamedBy(ids) && takes(autoTypes, candidate, it) && candidate.demandOf(it)
+    }
+
+    private fun takes(autoTypes: Set<String>, candidate: CandidateView, role: RoleDefinition): Boolean =
+        role.autoAssign && RoleSelection.isEligible(role, autoTypes) && candidate.mayClaimRole(role)
+
+    /**
+     * CD-ASG-05, CD-ASG-22: a role whose auto-assign flag is false never counts. CD-ASG-16: a role with demand comes first. CD-ARC-04: a
+     * role that [defers] drops out.
+     */
+    private fun roleFor(autoTypes: Set<String>, candidate: CandidateView, defers: (RoleDefinition) -> Boolean): RoleDefinition? =
+        RoleSelection.withWork(
+            candidate.roles.filter { takes(autoTypes, candidate, it) && !defers(it) },
+            autoTypes.toList(),
+            hasDemand = candidate.demandOf,
+        )
 
     /** Nearest first. Ties go to the lowest key, so the choice is stable. */
     private fun nearestTo(w: WorkerView): Comparator<CandidateView> =

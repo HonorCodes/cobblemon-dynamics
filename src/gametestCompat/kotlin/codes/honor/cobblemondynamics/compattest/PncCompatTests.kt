@@ -138,7 +138,8 @@ class PncCompatTests {
     }
 
     /**
-     * CD-HTR-07: a level 100 Charmander bound to an Advanced Air Compressor, which takes heat where the Air Compressor does not (R87).
+     * CD-HTR-07: a level 100 Charmander at Friendship 0, so that the Friendship factor of CD-PRG-17 is 1, bound to an Advanced Air
+     * Compressor, which takes heat where the Air Compressor does not (R87).
      * The compressor's heat exchanger has a thermal capacity of 100, the same one on every face, and with no fuel nothing else heats or
      * cools it. On each worked tick its temperature T must rise by max(0, (1,300 − T) ÷ 100) × 100 ÷ 100 heat over that capacity, with
      * T read on the tick before, and after 100 worked ticks it must stand above its start.
@@ -149,6 +150,7 @@ class PncCompatTests {
         val compressor = compressor(helper, ADVANCED_AIR_COMPRESSOR, Direction.EAST)
         val scene = scene(helper)
         val charmander = TestKit.tether(helper, scene.pasture, scene.owner, "charmander level=100")
+        charmander.pokemon.setFriendship(0, true)
         val binding = TestKit.bind(helper, scene.owner, charmander, machineRel)
         helper.assertTrue(
             binding?.roleId == HEATER,
