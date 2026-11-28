@@ -52,7 +52,7 @@ class HealingMachineTests {
         val role = RoleRegistry.current.get(id("generator_healing_machine"))
         helper.assertTrue(role?.handler === HealingChargeHandler, "the Healing Machine role is not active with its handler: $role")
         val own = machine.maxCharge / (Cobblemon.config.secondsToChargeHealingMachine * 20)
-        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=100")
+        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=100").also { it.pokemon.setFriendship(0, true) }
         var step = "claim"
         var since = -1L
         var start = 0f

@@ -52,8 +52,9 @@ class ChargeCellTests {
     private fun stored(helper: GameTestHelper, rel: BlockPos): Int = capability(helper, rel, Direction.UP)?.energyStored ?: -1
 
     /**
-     * CD-GEN-08: the cell exposes NeoForge's energy capability on all six faces, and each face takes FE. A Lv100 Pikachu then charges
-     * it in offers of 5,000 FE (CD-GEN-01, CD-GEN-02). The cell stops at exactly 50,000 FE, and the Pikachu waits in Standby.
+     * CD-GEN-08: the cell exposes NeoForge's energy capability on all six faces, and each face takes FE. A Lv100 Pikachu at Friendship 0
+     * then charges it in offers of 20,700 FE (CD-GEN-01, CD-GEN-02), and the cell takes the last one in part. The cell stops at exactly
+     * 50,000 FE, and the Pikachu waits in Standby.
      */
     @GameTest(template = "floor_15x6x15", timeoutTicks = 800)
     fun cdGen08PikachuChargesAChargeCellToFull(helper: GameTestHelper) {
@@ -68,14 +69,18 @@ class ChargeCellTests {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=100")
+        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=100").also { it.pokemon.setFriendship(0, true) }
         val key = TestKit.keyOf(helper, cell.blockPos)
         var last = 0
         var fullAt = -1L
         helper.onEachTick {
             val fe = stored(helper, cellRel)
             helper.assertTrue(fe in 0..50_000, "CD-GEN-08: the cell holds $fe FE")
-            helper.assertTrue(fe - last == 0 || fe - last == 5_000, "the cell gained ${fe - last} FE in one tick")
+            val gain = fe - last
+            helper.assertTrue(
+                gain == 0 || gain == LV100_RATE || (fe == 50_000 && gain in 1 until LV100_RATE),
+                "the cell gained $gain FE in one tick",
+            )
             last = fe
             if (fe < 50_000) return@onEachTick
             if (fullAt < 0) fullAt = helper.tick
@@ -250,5 +255,10 @@ class ChargeCellTests {
         val fromEmpty = breakAt(empty)
         helper.assertTrue(fromEmpty.isEmpty(), "CD-GEN-13: the creative break of an empty cell dropped $fromEmpty")
         helper.succeed()
+    }
+
+    private companion object {
+        /** The Lv100 rate of the default `generator.json` at Friendship 0 (CD-GEN-02). */
+        const val LV100_RATE = 20_700
     }
 }

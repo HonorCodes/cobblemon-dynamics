@@ -615,7 +615,7 @@ level 50. Every other role works the same at every level.
 
 ### Stoker
 
-**Types:** Fire. **Level:** any. **Move:** Ember.
+**Types:** Fire. **Level:** any, and the furnace cooks faster with level. **Move:** Ember.
 
 **Target:** a furnace, a smoker, a blast furnace, a modded furnace that extends the vanilla furnace, or
 Cobblemon's Campfire Pot.
@@ -624,9 +624,20 @@ The Stoker keeps its furnace lit, as if it burned coal, while the furnace has an
 the result. It lights an unlit furnace. It never takes fuel from the fuel slot, and the flame gauge stays
 full while the furnace cooks. When the Stoker stops, the furnace goes back to its own fuel within 2 ticks.
 
-On Cobblemon's Campfire Pot, the Stoker works while a recipe cooks with the lid closed. Each tick of Working adds
-one more cooking step, so the pot finishes each dish in about half the time. An empty pot and a pot with an open
-lid need no work.
+A Stoker of a higher level also makes the furnace cook faster. The furnace cooks at S × M times its own speed,
+where S = 8^((L − 1) ÷ 99) for a level L from 1 to 100, and M is the worker's
+[combined multiplier](#multipliers-and-traits). The furnace still finishes at most one item per tick.
+
+| Level | 1 | 25 | 50 | 75 | 100 | 100, legendary |
+| --- | --- | --- | --- | --- | --- | --- |
+| Speed | 1× | 1.66× | 2.8× | 4.73× | 8× | 16× |
+| Ticks per vanilla item | 200 | 121 | 71 | 42 | 25 | 13 |
+
+On Cobblemon's Campfire Pot, the Stoker works while a recipe cooks with the lid closed. The pot cooks at
+2 × S × M times its own speed, so a level 1 Stoker finishes each dish in about half the time. An empty pot and a
+pot with an open lid need no work.
+
+**Role file parameters:** `max_speed_multiplier` (8.0), the speed S of a level 100 Stoker.
 
 The Stoker never works a block of the tag `#cobblemon_dynamics:stoker/never`. By default it holds the Freezer of
 the Aether, which extends the vanilla furnace but burns Icestone to make ice.
@@ -835,24 +846,33 @@ the heat of its own fuel. The role file has the same parameters as the Superheat
 **Target:** any block that accepts Forge Energy through NeoForge's energy capability. This includes the AE2
 machines that accept FE, such as the Energy Acceptor.
 
-The Generator pushes round(m × 10 × 500^((L − 1) ÷ 99)) FE per tick into its target, where L is its level.
-The factor m is 2 for a legendary or mythical Cobblemon, and 1 for any other.
+The Generator pushes round(M × g(L)) FE per tick into its target, where L is its level and M is its
+[combined multiplier](#multipliers-and-traits), which is 2 for a legendary or mythical Cobblemon with no other
+trait. The curve has a knee at level 75: g(L) = 31^((L − 1) ÷ 74) up to level 75, and
+g(L) = 31 × (20,700 ÷ 31)^((L − 75) ÷ 25) above it, about 1.3 times more for each level.
 
 | Level | FE per tick | Legendary or mythical |
 | --- | --- | --- |
-| 1 | 10 | 20 |
-| 25 | 45 | 90 |
-| 50 | 217 | 433 |
-| 75 | 1,041 | 2,082 |
-| 100 | 5,000 | 10,000 |
+| 1 | 1 | 2 |
+| 25 | 3 | 6 |
+| 50 | 10 | 19 |
+| 75 | 31 | 62 |
+| 80 | 114 | 228 |
+| 85 | 418 | 836 |
+| 90 | 1,535 | 3,070 |
+| 95 | 5,637 | 11,274 |
+| 100 | 20,700 | 41,400 |
+
+A small AE2 network needs 2 or 3 level 75 Generators. A level 100 Generator runs about 10 large AE2 networks.
 
 The Generator pushes through the face of the target nearest to it that accepts energy. It stores no energy,
 so any FE that the target refuses is lost. To keep FE for later, let the Generator charge a
 [Charge Cell](#charge-cell). It works only while the target can take more energy. Next to a
 full target, it waits in Standby. An AE2 Energy Acceptor converts the FE at AE2's own ratio.
 
-**Role file parameters:** `base_fe_per_tick` (10), `max_fe_per_tick` (5000), `rare_multiplier` (2.0) and
-`rare_labels` (`legendary`, `mythical`).
+**Role file parameters:** `base_fe_per_tick` (1), `knee_level` (75), `knee_fe_per_tick` (31), `max_fe_per_tick`
+(20700), `rare_multiplier` (2.0) and `rare_labels` (`legendary`, `mythical`). A role file without `knee_level`
+uses the single curve round(m × base × (max ÷ base)^((L − 1) ÷ 99)) of 2.0.
 
 #### Generator Healing Machine
 
@@ -1369,7 +1389,7 @@ Workers grow stronger as they work, and their variants, moves and pasture mates 
 
 ### Multipliers and traits
 
-Five traits multiply together on a worker:
+Five traits and Friendship multiply together on a worker:
 
 - **Shiny** (`progression.shinyMultiplier`, 1.15 by default).
 - **Alpha** (`progression.alphaMultiplier`, 1.25 by default). An Alpha worker also has 25% more Work Stamina
@@ -1385,12 +1405,14 @@ Five traits multiply together on a worker:
   species (or canon gendered counterparts: the Nidoran family, Volbeat and Illumise, or Tauros and Miltank) are
   tethered in the same Work Mode pasture. Quick Work orders never receive the Mate bonus.
 
+Friendship multiplies the work of every worker too: `1 + (progression.friendshipMultiplier − 1) × friendship ÷ 255`,
+from 1.0 at Friendship 0 to 1.25 at 255 by default.
+
 On the output and pace roles (Generator, Pump, Telekinesis, Magnet, Cultivator, Harvester, Picker, Lumberjack,
-Soul Collector, Freezer, Crystal Tender, Heater and Muse), legendary and mythical Cobblemon also apply the role's
-`rare_multiplier` (2.0 by default) once alongside the trait product. On fixed-output roles (Stoker, Brew Stoker,
-Brewer, Wheel Driver, Cranker, Tailwind, Fan Catalyst, Superheater, Sentry and healers), the combined trait multiplier
-divides Work Stamina drain instead, and a vanilla furnace Stoker with a multiplier of at least 1.5 adds extra
-cooking progress each tick (`floor((M - 1.0) × 2.0)`).
+Soul Collector, Freezer, Crystal Tender, Heater, Muse, and the Stoker on a furnace or a Campfire Pot), legendary and
+mythical Cobblemon also apply the role's `rare_multiplier` (2.0 by default) once alongside the trait product. On
+fixed-output roles (Brew Stoker, Brewer, Wheel Driver, Cranker, Tailwind, Fan Catalyst, Superheater, Sentry, healers,
+and the Stoker on the machines of other mods), the combined trait multiplier divides Work Stamina drain instead.
 
 ### Work experience and Friendship
 
@@ -1457,6 +1479,7 @@ in the `serverconfig/` folder of a world overrides it for that world.
 | `progression.majesticMultiplier` | 1.35 | 1.0 to 5.0 | Multiplier for a Majestic worker of Cobblemon Majesty. |
 | `progression.moveMasteryMultiplier` | 1.20 | 1.0 to 5.0 | Multiplier for a worker with Move Mastery in its active role. |
 | `progression.mateMultiplier` | 1.15 | 1.0 to 5.0 | Multiplier for a worker with a male and female pair of its species in the same Work Mode pasture. |
+| `progression.friendshipMultiplier` | 1.25 | 1.0 to 5.0 | Multiplier for a worker with Friendship 255. A worker with less Friendship gets a share of it, and Friendship 0 gives 1.0. |
 | `progression.workXpEnabled` | `true` | `true`, `false` | Grant Cobblemon experience with zero EVs for every minute of Working. |
 | `progression.friendshipEnabled` | `true` | `true`, `false` | Grant passive Friendship for every 10 minutes of Working. |
 | `progression.baseSlackChance` | 0.12 | 0.0 to 1.0 | Base chance for a pasture worker to enter Slacking Off... at each check before Nature, bed tier and Friendship factors. Set `0.0` to turn slacking off. |

@@ -22,19 +22,28 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate
 @GameTestHolder(MOD_ID)
 @PrefixGameTestTemplate(false)
 class StokerTests {
-    /** A Work Mode pasture at (7,1,7) with one Charmander, and a furnace at `furnaceRel`. */
+    /**
+     * A Work Mode pasture at (7,1,7) with one Charmander, and a furnace at `furnaceRel`. With [atOwnSpeed], the Charmander is Lv1 with
+     * Friendship 0 and no trait, so its speed S × M is 1 and the furnace cooks at its own speed (CD-STK-08).
+     */
     private fun scene(
         helper: GameTestHelper,
         furnaceRel: BlockPos = BlockPos(7, 1, 3),
         input: ItemStack? = ItemStack(Items.RAW_IRON, 8),
         fuel: ItemStack? = null,
         block: Block = Blocks.FURNACE,
+        atOwnSpeed: Boolean = false,
     ): Triple<PokemonEntity, AbstractFurnaceBlockEntity, ServerPlayer> {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
         val furnace = TestKit.furnace(helper, furnaceRel, input, fuel, block)
-        return Triple(TestKit.tether(helper, pasture, owner, "charmander level=10"), furnace, owner)
+        val fire = TestKit.tether(helper, pasture, owner, if (atOwnSpeed) "charmander level=1" else "charmander level=10")
+        if (atOwnSpeed) {
+            fire.pokemon.setFriendship(0, true)
+            fire.pokemon.shiny = false
+        }
+        return Triple(fire, furnace, owner)
     }
 
     private fun isWorking(helper: GameTestHelper, entity: PokemonEntity) = TestKit.workerOf(helper, entity)?.status == WorkerStatus.WORKING
@@ -69,7 +78,7 @@ class StokerTests {
     fun cdStk02SmokerCooksEightBeefIn800Ticks(helper: GameTestHelper) = cooksEight(helper, Blocks.SMOKER, Items.BEEF, 780..820)
 
     private fun cooksEight(helper: GameTestHelper, block: Block, input: Item, ticks: IntRange) {
-        val (_, furnace, _) = scene(helper, input = ItemStack(input, 8), block = block)
+        val (_, furnace, _) = scene(helper, input = ItemStack(input, 8), block = block, atOwnSpeed = true)
         var workingSince = -1L
         helper.onEachTick {
             val engine = TestKit.engine(helper)

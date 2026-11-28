@@ -42,9 +42,10 @@ data class EvaluatedTraits(val flags: Int, val masteryMoves: List<String>, val t
     }
 }
 
-/** Pure variant, Move Mastery, Mate, and rarity multiplier rules (CD-PRG-02 to CD-PRG-10). */
+/** Pure variant, Move Mastery, Mate, Friendship and rarity multiplier rules (CD-PRG-02 to CD-PRG-10, CD-PRG-17). */
 object WorkTraits {
     const val MASTERY_MIN_POWER = 60.0
+    const val MAX_FRIENDSHIP = 255
 
     private const val ALPHA_ASPECT = "alpha"
     private const val MAJESTIC_ASPECT = "majestic"
@@ -72,6 +73,7 @@ object WorkTraits {
         "mekanism_heat",
         "pnc_heat",
         "enchanting",
+        "furnace",
     )
 
     fun normalizeMoveName(raw: String): String = raw.substringAfter(':').lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
@@ -125,6 +127,10 @@ object WorkTraits {
         return "${species.namespace.lowercase()}:$path"
     }
 
+    /** CD-PRG-17: 1 + (friendshipMultiplier − 1) × clamp(friendship, 0, 255) ÷ 255, from ×1 at 0 to ×friendshipMultiplier at 255. */
+    fun friendshipFactor(friendship: Double, friendshipMultiplier: Double): Double =
+        1.0 + (friendshipMultiplier - 1.0) * friendship.coerceIn(0.0, MAX_FRIENDSHIP.toDouble()) / MAX_FRIENDSHIP
+
     fun isOutputOrPace(handler: ResourceLocation): Boolean = handler.namespace == MOD_ID && handler.path in OUTPUT_OR_PACE_HANDLERS
 
     fun evaluate(
@@ -140,6 +146,7 @@ object WorkTraits {
         rareMultiplier: Double = 2.0,
         outputOrPace: Boolean = true,
         settings: EngineSettings = EngineSettings.DEFAULT,
+        friendship: Int = 0,
     ): EvaluatedTraits {
         val mastery = qualifyingMasteryMoves(moves, roleTypes, roleMasteryMoves)
         var flags = 0
@@ -164,6 +171,7 @@ object WorkTraits {
             flags = flags or TraitFlags.MATE
             traitProduct *= settings.mateMultiplier
         }
+        traitProduct *= friendshipFactor(friendship.toDouble(), settings.friendshipMultiplier)
         val rareFactor = if (outputOrPace && FeCurve.isRare(labels, rareLabels)) rareMultiplier else 1.0
         return EvaluatedTraits(
             flags = flags,
@@ -201,6 +209,7 @@ object WorkTraits {
             rareMultiplier = role?.rareMultiplier ?: 2.0,
             outputOrPace = role != null && isOutputOrPace(role.handler),
             settings = settings,
+            friendship = pokemon.friendship,
         )
     }
 }

@@ -49,6 +49,8 @@ spare Cobblemon to work in the meantime.
 - A pack maker can change any role number ([ADR-0006](0006-data-driven-roles.md)). The built-in
   defaults follow this rule, and a pack that raises them owns that choice.
 - A design review of a new role needs a named cap and a named benchmark.
+- Since 2.1, [ADR 0026](0026-generator-rebalance-against-ae2-and-mekanism.md) sets the Generator's numbers against AE2 and
+  Mekanism, and makes the Stoker on a furnace a pace-scaled role.
 
 ## Alternatives considered
 

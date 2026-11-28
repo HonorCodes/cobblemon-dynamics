@@ -6,8 +6,10 @@
   "priority": 0,
   "range": 6.0,
   "params": {
-    "base_fe_per_tick": 10,
-    "max_fe_per_tick": 5000,
+    "base_fe_per_tick": 1,
+    "knee_level": 75,
+    "knee_fe_per_tick": 31,
+    "max_fe_per_tick": 20700,
     "rare_multiplier": 2.0,
     "rare_labels": ["legendary", "mythical"]
   },

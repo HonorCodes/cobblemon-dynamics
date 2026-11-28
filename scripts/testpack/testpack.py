@@ -70,8 +70,8 @@ SERVER_CONFIG_KEYS = (
     "stamina.flushIntervalTicks", "beds.speedFactors", "heal.cost", "heal.lowStaminaThreshold", "roles.disabled",
     "compat.cobbleworkers", "compat.cobblebase", "experienceCollector.capacity",
     "progression.shinyMultiplier", "progression.alphaMultiplier", "progression.majesticMultiplier",
-    "progression.moveMasteryMultiplier", "progression.mateMultiplier", "progression.workXpEnabled",
-    "progression.friendshipEnabled", "progression.baseSlackChance", "progression.slackCheckTicks",
+    "progression.moveMasteryMultiplier", "progression.mateMultiplier", "progression.friendshipMultiplier",
+    "progression.workXpEnabled", "progression.friendshipEnabled", "progression.baseSlackChance", "progression.slackCheckTicks",
     "progression.slackDurationTicks",
 )
 # CD-WHL-07, CD-CRK-08: Create's water wheel and hand crank carry our drive behaviour, which saves the turn direction with

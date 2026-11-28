@@ -145,8 +145,11 @@ role. The [role catalog](docs/roles.md) covers all 18 types, including later ide
 Cobblemon are a strong early-game and midgame power source, and a fleet of them can
 compete. No single Cobblemon replaces an engineering problem that you are meant to
 solve. Top-tier engineering, such as a large reactor or AE2 automation, always does
-better. For example, a level-100 legendary Generator makes 10,000 FE/t, and a small
-Extreme Reactors reactor makes about 15,000 FE/t. Roles on machines that cap their own
+better. Since 2.1, the Generator's output follows a curve with a knee at level 75: a small
+AE2 network needs 2 or 3 level-75 Generators, and a level-100 legendary Generator makes
+41,400 FE/t. Only one that is also shiny and majestic, with full Friendship, out-performs a
+Mekanism fission reactor at 1 mB/t (about 80,000 FE/t), and bigger reactors stay ahead
+([ADR 0026](docs/adr/0026-generator-rebalance-against-ae2-and-mekanism.md)). Roles on machines that cap their own
 output, such as water wheels and windmills, are exempt. Since 1.2, the Wind Generator of
 Mekanism and the windmill and the watermill of Immersive Engineering are exempt too: a
 worker raises each only up to the machine's own maximum. See
@@ -172,7 +175,7 @@ The spec sheet areas STA, BED and HEAL hold the exact rules and numbers.
 
 Version 2.0 adds worker progression traits, discipline breaks, passive growth and the Pasture Shelf:
 
-- **Traits and multipliers.** Shiny (`×1.15`), Alpha (`×1.25`, `+25%` Work Stamina capacity and `+1` area crop/fruit/water cell), Majestic (`×1.35` and `15%` slower drain, with zero hard dependency on Cobblemon Majesty), Move Mastery (`×1.20` for a `power >= 60` matching-type damaging move or a `mastery_moves` entry, playing the move's silent animation and particles), Mate (`×1.15` and `×1.5` passive Friendship for a male+female species or counterpart pair in one pasture), and Rare (`×2.0` for `legendary` or `mythical`) stack multiplicatively across output-scaled and pace-scaled roles. On machine-capped roles (`Stoker`, `Brew Stoker`, `Brewer`, `Wheel Driver`, `Cranker`, `Tailwind`, `Fan Catalyst`, `Sentry` and `Healer`), the combined multiplier divides Work Stamina drain (`drain / M`), and a `Stoker` with `M >= 1.5` also adds bonus furnace cook ticks.
+- **Traits and multipliers.** Shiny (`×1.15`), Alpha (`×1.25`, `+25%` Work Stamina capacity and `+1` area crop/fruit/water cell), Majestic (`×1.35` and `15%` slower drain, with zero hard dependency on Cobblemon Majesty), Move Mastery (`×1.20` for a `power >= 60` matching-type damaging move or a `mastery_moves` entry, playing the move's silent animation and particles), Mate (`×1.15` and `×1.5` passive Friendship for a male+female species or counterpart pair in one pasture), and Rare (`×2.0` for `legendary` or `mythical`) stack multiplicatively across output-scaled and pace-scaled roles. Since 2.1, Friendship multiplies every worker too, up to `×1.25` at 255 (`progression.friendshipMultiplier`), and a `Stoker` makes a furnace cook at `S × M` times its speed, from `1×` at level 1 to `8×` at level 100. On machine-capped roles (`Brew Stoker`, `Brewer`, `Wheel Driver`, `Cranker`, `Tailwind`, `Fan Catalyst`, `Sentry`, `Healer`, and the `Stoker` on the machines of other mods), the combined multiplier divides Work Stamina drain (`drain / M`).
 - **Work XP and Friendship.** Working workers earn passive Cobblemon XP (`4 + level / 15` per minute up to `maxPokemonLevel`, with `0` EVs) and passive Friendship (`+1` per 10 minutes, or `+2` beside an online owner or pasture mate).
 - **Slacking Off.** Pasture workers occasionally take a short `Slacking Off...` break inside the work area while keeping their claim; diligent Natures, higher-tier Dynamics beds and higher Friendship reduce the roll chance.
 - **Pasture Shelf, wireframe and idle reasons.** The fold-out Pasture Shelf beside Cobblemon's pasture screen holds **Work Mode**, **Work Radius** (`4`, `8`, `12`, `16`, clamped to `workArea.maxHorizontalRadius`), **Show Work Area** (a persistent 3D wireframe driven by `AreaWatchPayload` / `AreaBoundsPayload`) and **Access Lock**. Pasture slot tooltips and Work Leash head-bars show active trait badges and why a non-working Cobblemon is waiting (`IdleReason`).

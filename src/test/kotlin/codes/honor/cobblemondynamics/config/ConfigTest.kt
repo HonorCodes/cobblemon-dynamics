@@ -102,6 +102,7 @@ class ConfigTest {
         assertEquals(1.35, s.majesticMultiplier, 1e-9)
         assertEquals(1.20, s.moveMasteryMultiplier, 1e-9)
         assertEquals(1.15, s.mateMultiplier, 1e-9)
+        assertEquals(1.25, s.friendshipMultiplier, 1e-9)
         assertTrue(s.workXpEnabled)
         assertTrue(s.friendshipEnabled)
         assertEquals(0.12, s.baseSlackChance, 1e-9)
@@ -114,6 +115,7 @@ class ConfigTest {
             "progression.majesticMultiplier",
             "progression.moveMasteryMultiplier",
             "progression.mateMultiplier",
+            "progression.friendshipMultiplier",
         )
         for (key in multipliers) {
             assertTrue(ServerConfig.hasKey(key), key)
@@ -163,8 +165,8 @@ class ConfigTest {
             "stamina.flushIntervalTicks", "beds.speedFactors", "heal.cost", "heal.lowStaminaThreshold", "roles.disabled",
             "compat.cobbleworkers", "compat.cobblebase", COLLECTOR_CAPACITY,
             "progression.shinyMultiplier", "progression.alphaMultiplier", "progression.majesticMultiplier",
-            "progression.moveMasteryMultiplier", "progression.mateMultiplier", "progression.workXpEnabled",
-            "progression.friendshipEnabled", "progression.baseSlackChance", "progression.slackCheckTicks",
+            "progression.moveMasteryMultiplier", "progression.mateMultiplier", "progression.friendshipMultiplier",
+            "progression.workXpEnabled", "progression.friendshipEnabled", "progression.baseSlackChance", "progression.slackCheckTicks",
             "progression.slackDurationTicks",
         )
     }

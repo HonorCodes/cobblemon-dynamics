@@ -14,6 +14,7 @@ import com.cobblemon.mod.common.api.moves.animations.ActionEffects
 import com.cobblemon.mod.common.api.moves.animations.TargetsProvider
 import com.cobblemon.mod.common.api.moves.animations.UsersProvider
 import com.cobblemon.mod.common.api.moves.animations.keyframes.ActionEffectKeyframe
+import com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.AfterBatch
@@ -22,6 +23,7 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestAssertException
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.neoforged.neoforge.gametest.GameTestHolder
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate
@@ -34,12 +36,16 @@ import kotlin.math.abs
 class HealerTests {
     private class Scene(val healer: PokemonEntity, val ally: PokemonEntity)
 
+    /** A Lv50 Clefairy healer at Friendship 0, so that its heal cost is the configured share (CD-HEAL-04, CD-PRG-17). */
+    private fun clefairy(helper: GameTestHelper, pasture: PokemonPastureBlockEntity, owner: ServerPlayer): PokemonEntity =
+        TestKit.tether(helper, pasture, owner, "clefairy level=50").also { it.pokemon.setFriendship(0, true) }
+
     /** A Work Mode pasture at (7,1,7) with an unleashed Lv50 Clefairy and a Lv10 Machop. */
     private fun scene(helper: GameTestHelper): Scene {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        return Scene(TestKit.tether(helper, pasture, owner, "clefairy level=50"), TestKit.tether(helper, pasture, owner, "machop level=10"))
+        return Scene(clefairy(helper, pasture, owner), TestKit.tether(helper, pasture, owner, "machop level=10"))
     }
 
     /** The distance from the healer to the ally's body, which is what the heal range measures. */
@@ -122,7 +128,7 @@ class HealerTests {
         val other = TestKit.placePasture(helper, BlockPos(8, 1, 7), owner)
         TestKit.workMode(home, true)
         TestKit.workMode(other, true)
-        val healer = TestKit.tether(helper, home, owner, "clefairy level=50")
+        val healer = clefairy(helper, home, owner)
         val azumarill = TestKit.tether(helper, home, owner, "azumarill level=20")
         val neighbour = TestKit.tether(helper, other, owner, "machop level=10")
         val engine = TestKit.engine(helper)
@@ -178,7 +184,7 @@ class HealerTests {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        val healer = TestKit.tether(helper, pasture, owner, "clefairy level=50")
+        val healer = clefairy(helper, pasture, owner)
         val low = TestKit.tether(helper, pasture, owner, "machop level=10")
         val near = TestKit.tether(helper, pasture, owner, "machop level=10")
         val far = TestKit.tether(helper, pasture, owner, "machop level=10")
@@ -219,7 +225,7 @@ class HealerTests {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        val healers = List(2) { TestKit.tether(helper, pasture, owner, "clefairy level=50") }
+        val healers = List(2) { clefairy(helper, pasture, owner) }
         val ally = TestKit.tether(helper, pasture, owner, "machop level=10")
         val engine = TestKit.engine(helper)
         val allyKey = TargetKey.Entity(ally.pokemon.uuid)
@@ -254,7 +260,7 @@ class HealerTests {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        val healer = TestKit.tether(helper, pasture, owner, "clefairy level=50")
+        val healer = clefairy(helper, pasture, owner)
         val sleeper = TestKit.tether(helper, pasture, owner, "machop level=10")
         val leaver = TestKit.tether(helper, pasture, owner, "machop level=10")
         helper.setBlock(BlockPos(2, 2, 2), DynamicsBlocks.BEDS.getValue(BedTier.HAY).get())
@@ -349,7 +355,7 @@ class HealerTests {
         helper.setBlock(bedRel, DynamicsBlocks.BEDS.getValue(BedTier.HAY).get())
         val bedKey = TestKit.keyOf(helper, helper.absolutePos(bedRel))
         val engine = TestKit.engine(helper)
-        val first = TestKit.tether(helper, pasture, owner, "clefairy level=50")
+        val first = clefairy(helper, pasture, owner)
         val firstAlly = TestKit.tether(helper, pasture, owner, "machop level=10")
         var second: PokemonEntity? = null
         var secondAlly: PokemonEntity? = null
@@ -366,7 +372,7 @@ class HealerTests {
                         "CD-HEAL-17: the first healer is ${healer.status}, not in ToBed",
                     )
                     helper.assertTrue(claim?.kind == ClaimKind.BED && claim.key == bedKey, "CD-HEAL-17: the first healer holds $claim")
-                    second = TestKit.tether(helper, pasture, owner, "clefairy level=50")
+                    second = clefairy(helper, pasture, owner)
                     secondAlly = TestKit.tether(helper, pasture, owner, "machop level=10")
                     step = "second"
                 }
