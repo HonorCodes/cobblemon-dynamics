@@ -238,11 +238,6 @@ PHASES = {
                                  "CD-REL-17": V12_REPORT, "CD-REL-18": V121_REPORT},
                    ART_REVIEW, ruled_plans=(V12_PLAN, V121_PLAN), record_pack=tuple(PACK_ORDER), client=False,
                    note=False),
-    # CD-REL-20 (R97): every row passes on the release commit across build, all seven GameTest runs, all seven test pack
-    # commands and the art checks. The v2.0.0 tag and its jar (the 2.0 parts of CD-REL-04 and CD-REL-05) and the next pack
-    # release (CD-REL-15) come after the gate, by Task 6 of the 2.0 plan. CD-REL-19 completes with the generated blocks of
-    # the 1.2.2 report, which records no play-test note. The COHO players test 2.0.0 after the deploy (R93), so the gate
-    # records no play-test note and runs no play-test client.
     "2.0": Phase("2.0", V20_REPORT, lambda row, area: True, (M5_PLAN, M8_PLAN),
                  {"CD-REL-04": "the v2.0.0 tag", "CD-REL-05": "the v2.0.0 tag", "CD-REL-15": "the next pack release"},
                  "CD-REL-20", {"CD-REL-13": PHASE_1_REPORT, "CD-REL-14": PHASE_3_REPORT, "CD-REL-16": V11_REPORT,

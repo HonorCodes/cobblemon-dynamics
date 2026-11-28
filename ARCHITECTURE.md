@@ -520,7 +520,7 @@ server state that the handlers read needs no locks, and requests apply in the or
 | `cobblemon_dynamics:pasture_settings` | client to server | `locked` (optional boolean), `radius` (optional `{4, 8, 12, 16}` `<= maxHorizontalRadius`) | The player changes Access Lock or Work Radius in the Pasture Shelf. |
 | `cobblemon_dynamics:pasture_panel_open` | client to server | none | The pasture panel opens. |
 | `cobblemon_dynamics:pasture_panel_close` | client to server | none | The pasture panel closes. |
-| `cobblemon_dynamics:pasture_panel_state` | server to client | `workMode`, `locked`, `radius`, `maxRadius`, `canToggle`, `canAdjustRadius`, `canLock`, entries of (`pokemonId`, `percent`, `state`, `idleReason`, `traitMask`) | On open, after a toggle or settings update, and every 20 ticks while the panel is open. |
+| `cobblemon_dynamics:pasture_panel_state` | server to client | `workMode`, `canToggle`, entries of (`pokemonId`, `percent`, `state`, `idleReason`, `traitFlags`), `pos` (optional `BlockPos`), `locked`, `radius`, `maxHorizontalRadius`, `canLock` | On open, after a toggle or settings update, and every 20 ticks while the panel is open. |
 | `cobblemon_dynamics:leash_overview_request` | client to server | none | The player takes the Work Leash in the main hand, and every 20 ticks while it stays there. |
 | `cobblemon_dynamics:leash_overview` | server to client | entries of (`entityId`, `targetPos`) | Reply to the request (own bindings plus authorized shared pastures). The client outlines these targets. |
 | `cobblemon_dynamics:area_watch` | client to server | `pos`, `watching` | The player toggles Show Work Area in the Pasture Shelf. |

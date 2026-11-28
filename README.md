@@ -13,14 +13,15 @@ and crops of many other mods, such as Immersive Engineering, Mekanism and Botany
 
 ## Status
 
-**Version 2.0.0 is the latest release.** Download it from the
-[GitHub releases](https://github.com/HonorCodes/cobblemon-dynamics/releases) or CurseForge. Version 2.0.0 adds shared
-pastures with teammate/contributor access and **Access Lock**, the fold-out **Pasture Shelf** with per-pasture **Work
-Radius** (`4`, `8`, `12` or `16`) and a persistent 3D **Show Work Area** wireframe, surface-aware work spots and an idle
-zone tether, variant/mastery/mate progression multipliers with **Slacking Off**, passive Work XP and Friendship, the
-Dark-type [Sentry](#roles) and Cobblemon Campfire Pot stoking, `IdleReason` diagnostics, and optional Jade `15.10.6`
-world-HUD tooltips. Version 1.2.2 fixed Work Leash bindings at chunk borders and in rows of saplings, wide workers stuck at
-the pasture block, and worker rescue from trees that grew on them. Version 1.2.1 added the Picker, dual-type role switching,
+**Version 1.2.2 is the latest published release.** Download it from the
+[GitHub releases](https://github.com/HonorCodes/cobblemon-dynamics/releases) or CurseForge. Version 2.0.0 is built on
+`main` (awaiting its `v2.0.0` release tag) and adds shared pastures with teammate/contributor access and **Access
+Lock**, the fold-out **Pasture Shelf** with per-pasture **Work Radius** (`4`, `8`, `12` or `16`) and a persistent 3D
+**Show Work Area** wireframe, surface-aware work spots and an idle zone tether, variant/mastery/mate progression
+multipliers with **Slacking Off**, passive Work XP and Friendship, the Dark-type [Sentry](#roles) and Cobblemon Campfire
+Pot stoking, `IdleReason` diagnostics, and optional Jade `15.10.6` world-HUD tooltips. Version 1.2.2 fixed Work Leash
+bindings at chunk borders and in rows of saplings, wide workers stuck at the pasture block, and worker rescue from trees
+that grew on them. Version 1.2.1 added the Picker, dual-type role switching,
 full Harvester and Lumberjack replanting, and 1 extra crop per 10 levels on the Cultivator and Harvester. Version 1.2 added
 four roles — the [Lumberjack](#lumberjack), the Soul Collector with its [Experience Collector](#experience-collector), the
 [Freezer](#freezer) and the Heater — and zero-setup support for the machines and crops of other mods (see
