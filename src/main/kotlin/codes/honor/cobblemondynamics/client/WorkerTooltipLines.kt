@@ -28,6 +28,7 @@ enum class TraitBadge(val flag: Int, val langKey: String) {
 }
 
 object RoleNames {
+    const val ARCHAEOLOGIST = "cobblemon_dynamics.role.archaeologist"
     const val BREW_STOKER = "cobblemon_dynamics.role.brew_stoker"
     const val BREWER = "cobblemon_dynamics.role.brewer"
     const val CRANKER = "cobblemon_dynamics.role.cranker"
@@ -56,6 +57,7 @@ object RoleNames {
     fun specFor(rolePath: String): TextSpec {
         val normalized = rolePath.substringAfter(':').lowercase()
         val key = when {
+            normalized == "archaeologist" || normalized.startsWith("archaeologist_") -> ARCHAEOLOGIST
             normalized == "brew_stoker" -> BREW_STOKER
             normalized == "brewer" || normalized.startsWith("brewer_") -> BREWER
             normalized == "cranker" || normalized.startsWith("cranker_") -> CRANKER

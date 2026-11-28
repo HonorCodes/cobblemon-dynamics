@@ -30,6 +30,7 @@ data class EngineSettings(
     val quickWorkLeashRange: Int = 16,
     val maxWorkersPerContainer: Int = 5,
     val experienceCollectorCapacity: Int = 100_000,
+    val archaeologySiteRegenTicks: Int = 288_000,
     val shinyMultiplier: Double = 1.15,
     val alphaMultiplier: Double = 1.25,
     val majesticMultiplier: Double = 1.35,

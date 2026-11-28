@@ -415,6 +415,38 @@ These targets need no code of 1.2, because a role reaches them through a capabil
 - **Easy Magic's `maxEnchantingPower`.** The hook on Easy Magic's table caps the power with a Muse at 15, the default of
   that server setting, so on a server that raises the setting a Muse gives less than its full share.
 
+## Archaeological Site
+
+Version 2.1 adds the Archaeological Site and the Ground-type Archaeologist (ADR 0025). The loot is data, so a pack
+changes it with no code.
+
+- **Biome tags.** The biome of a site picks its theme, in this order: `#cobblemon_dynamics:archaeology_site/frozen`,
+  `#cobblemon_dynamics:archaeology_site/ocean`, `#cobblemon_dynamics:archaeology_site/desert`, and else `default`. The
+  frozen tag holds `#c:is_snowy`, `#c:is_icy`, the frozen river and the cold and frozen oceans. The ocean tag holds
+  `#c:is_ocean` and `#c:is_beach`, and the desert tag holds `#c:is_desert` and `#c:is_badlands`. A pack adds the biomes
+  of other mods to these tags. A biome in more than one tag takes the first theme of the order.
+- **Theme tables.** Each theme rolls the loot table `cobblemon_dynamics:archaeology/site/<theme>` once per dig, of the
+  type `minecraft:archaeology`, with the site's center as the origin and the worker as `this_entity`. Each built-in table
+  has 1 roll over 4 groups: nothing (weight 100), common (78), uncommon (21) and rare (1). The common group spreads its
+  chance evenly over the theme's vanilla archaeology tables and the theme's `cobblemon:fossils/common/<structure>`
+  tables, the uncommon group over the theme's `cobblemon:fossils/uncommon/<structure>` tables, and the rare group over
+  `minecraft:archaeology/trail_ruins_rare` and the 17 `cobblemon:fossils/rare/<fossil>` tables. A dig therefore finds an
+  item 1 time in 2, and 1 find in 100 is rare. A pack replaces a table to change the weights or add the loot of other
+  mods.
+
+| Theme | Vanilla tables | Cobblemon structure tables |
+| --- | --- | --- |
+| `frozen` | `ocean_ruin_cold` | `frozen_pond`, `frozen_spike` |
+| `ocean` | `ocean_ruin_warm` | `submerged_impact`, `submerged_spike`, `underwater_fissure`, `hydrothermal_vents`, `vibrant_hydrothermal_vents` |
+| `desert` | `desert_pyramid`, `desert_well` | `sandy_den`, `sunscorched_den`, `sunscorched_remains` |
+| `default` | `trail_ruins_common` | the other 13 structure tables of Cobblemon 1.8.4 |
+
+- **Recipe.** The recipe takes 2 of `#minecraft:decorated_pot_sherds`, so the sherds of any mod that tags them count.
+  It also takes 3 of `#c:sands` and 3 of `#c:gravels`.
+- **Role file.** `archaeologist.json` sets the new optional key `defers_to` to the two Cultivator ids, so a Ground-type
+  keeps a free crop that needs to grow over a site. A pack that adds a role for Ground-types can list it there too.
+- **Server config.** `archaeologySite.regenTicks` (288,000 by default, 1,200 to 2,592,000) sets the regrowth time.
+
 ## Other mods
 
 - **Cobbleworkers.** At each poll of a Work Mode pasture, the mod sets `cobbleworkers.resting` in the `persistentData` of
@@ -494,6 +526,8 @@ payload by direction.
   - the Charge Cell: its energy, which the item of a broken cell keeps
   - the Experience Collector: its XP, which the item of a broken collector keeps in the data component
     `cobblemon_dynamics:stored_experience`
+  - the Archaeological Site: the game time at which an excavated site is ready again, which the item of a broken site
+    keeps as the ticks left in the data component `cobblemon_dynamics:site_regen_remaining`, and its scheduled block tick
   - a data attachment on an Immersive Engineering watermill: the direction of its Wheel Driver, saved only when it is
     reversed
 
@@ -501,14 +535,16 @@ payload by direction.
   never saved. Quick Work saves nothing except Work Stamina. The Tailwind bonus of an IE windmill and of a Wind Generator,
   a running fell of the Lumberjack and the spots where players died are never saved either.
 - **Data pack content.** The mod adds these:
-  - 44 role files under `data/cobblemon_dynamics/cobblemon_dynamics/roles/`. 22 of them hold the condition of an optional
+  - 46 role files under `data/cobblemon_dynamics/cobblemon_dynamics/roles/`. 21 of them hold the condition of an optional
     mod, so a server without that mod skips them.
-  - recipes for the Work Leash, the four beds, the Charge Cell and the Experience Collector, and loot tables for the beds,
-    the Charge Cell and the Experience Collector
+  - recipes for the Work Leash, the four beds, the Charge Cell, the Experience Collector and the Archaeological Site, loot
+    tables for the beds, the Charge Cell, the Experience Collector and the Archaeological Site, and the 4 theme tables of
+    the Archaeological Site
   - one Cobblemon behaviour, `data/cobblemon_dynamics/behaviours/pokemon/auto/work.json`, which adds the work tasks to the
     Brain of every Cobblemon
   - the block tags of the roles, the tag `minecraft:mineable/pickaxe` for the Charge Cell and the Experience Collector,
-    and the data map `cobblemon_dynamics:harvest_loot`
+    the tag `minecraft:mineable/shovel` for the Archaeological Site, the 3 biome tags of the Archaeological Site, and
+    the data map `cobblemon_dynamics:harvest_loot`
 
   A data pack can override any role file. `roles.disabled` in the server config turns a role off. Each load of the role
   files logs one INFO line, such as `Roles: 23 loaded, 23 active, 0 disabled` on a server with Create and AE2 and no other

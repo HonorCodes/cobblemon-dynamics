@@ -1,6 +1,10 @@
 package codes.honor.cobblemondynamics.engine
 
 import codes.honor.cobblemondynamics.claim.TargetKey
+import codes.honor.cobblemondynamics.handler.BindingShape
+import codes.honor.cobblemondynamics.id
+import codes.honor.cobblemondynamics.leash.BindRules
+import codes.honor.cobblemondynamics.leash.LeashSelection
 import codes.honor.cobblemondynamics.role.RoleDefinition
 import codes.honor.cobblemondynamics.role.role
 import net.minecraft.core.BlockPos
@@ -209,5 +213,82 @@ class AssignerTest {
         // A role that waits in Standby still takes the nearest target, demand or not (CD-ASG-03).
         val idleFurnace = candidate(1, demand = false)
         assertEquals(idleFurnace.key, Assigner.pickForIdle(fire(), listOf(idleFurnace, candidate(4))) { true }?.first?.key)
+    }
+
+    private val cultivator = role("cultivator", setOf("ground"), handler = "cobblemon_dynamics:cultivator")
+    private val potCultivator = role("cultivator_botanypots", setOf("ground"), handler = "cobblemon_dynamics:pot_cultivator")
+    private val archaeologist = role("archaeologist", setOf("ground"), handler = "cobblemon_dynamics:archaeology").copy(
+        defersTo = setOf(id("cultivator"), id("pot_cultivator")),
+    )
+    private fun ground() = WorkerView(UUID.randomUUID(), Vec3(0.5, 64.0, 0.5), setOf("ground"), false, false) { false }
+    private fun site(x: Int, ready: Boolean = true) =
+        CandidateView(TargetKey.block(dim, BlockPos(x, 64, 0)), Vec3(x + 0.5, 64.5, 0.5), listOf(archaeologist)) { ready }
+    private fun crop(x: Int, growing: Boolean, roles: List<RoleDefinition> = listOf(cultivator), lane: String = "cultivator") =
+        CandidateView(
+            TargetKey.block(dim, BlockPos(x, 64, 0), lane),
+            Vec3(x + 0.5, 64.5, 0.5),
+            roles,
+            needsDemand = true,
+            demandOf = { growing },
+        ) { growing }
+
+    /** CD-ARC-04: a Ground-type keeps a free crop that still grows over a nearer site, and digs once every crop is fully grown. */
+    @Test
+    fun `CD-ARC-04 a free growing crop wins over a nearer site, and a fully grown one does not`() {
+        val near = site(2)
+        assertEquals(cultivator, Assigner.pickForIdle(ground(), listOf(near, crop(6, growing = true))) { true }?.second)
+        assertEquals(archaeologist, Assigner.pickForIdle(ground(), listOf(near, crop(6, growing = false))) { true }?.second)
+        assertEquals(near.key, Assigner.pickForIdle(ground(), listOf(near, crop(6, growing = false))) { true }?.first?.key)
+        assertEquals(archaeologist, Assigner.pickForIdle(ground(), listOf(near)) { true }?.second)
+    }
+
+    /** A crop that another worker holds, or that this worker skips, is no free candidate, so it keeps no worker from a site. */
+    @Test
+    fun `CD-ARC-04 a crop that is taken or skipped does not hold the worker back from a site`() {
+        val near = site(2)
+        val growing = crop(6, growing = true)
+        assertEquals(archaeologist, Assigner.pickForIdle(ground(), listOf(near, growing)) { it != growing.key }?.second)
+        val skipping = WorkerView(UUID.randomUUID(), Vec3(0.5, 64.0, 0.5), setOf("ground"), false, false) { it == growing.key }
+        assertEquals(archaeologist, Assigner.pickForIdle(skipping, listOf(near, growing)) { true }?.second)
+    }
+
+    /** `defers_to` names the Botany Pots Cultivator by its handler id, `pot_cultivator`, as ADR 0025 and CD-ARC-03 write it. */
+    @Test
+    fun `CD-ARC-04 a growing crop in a Botany Pot also holds the worker back from a site`() {
+        val pot = crop(6, growing = true, roles = listOf(potCultivator), lane = "pot_cultivator")
+        assertEquals(potCultivator, Assigner.pickForIdle(ground(), listOf(site(2), pot)) { true }?.second)
+    }
+
+    /** CD-ARC-04: a Standby move goes to a growing crop before another site, and a worker whose types fit no listed role digs. */
+    @Test
+    fun `CD-ARC-04 a Standby move also defers, and only to roles that the worker can do`() {
+        val current = TargetKey.block(dim, BlockPos(9, 64, 0))
+        val near = site(2)
+        assertEquals(cultivator, Assigner.pickForStandbyMove(ground(), current, listOf(near, crop(6, growing = true))) { true }?.second)
+        val rockGround = archaeologist.copy(types = setOf("ground", "rock"))
+        val rockSite = CandidateView(TargetKey.block(dim, BlockPos(2, 64, 0)), Vec3(2.5, 64.5, 0.5), listOf(rockGround)) { true }
+        val rock = WorkerView(UUID.randomUUID(), Vec3(0.5, 64.0, 0.5), setOf("rock"), false, false) { false }
+        assertEquals(rockGround, Assigner.pickForIdle(rock, listOf(rockSite, crop(6, growing = true))) { true }?.second)
+    }
+
+    /**
+     * CD-ARC-04: a Work Leash binding ignores `defers_to`. The bind picks the Archaeologist at the site, and a bound worker takes its
+     * bound target, never an assigner pick, so no free crop moves it.
+     */
+    @Test
+    fun `CD-ARC-04 a Work Leash binding to a site keeps the Archaeologist there`() {
+        val input = BindRules.Input(
+            selection = LeashSelection(UUID.randomUUID(), "Sandile"),
+            pokemonOwnedByPlayer = true,
+            pastureInWorkMode = true,
+            fittingRoles = listOf(archaeologist),
+            canonical = BlockPos(2, 64, 0),
+            insideWorkArea = true,
+            boundToOtherOf = { null },
+            pending = null,
+            sameAsPending = false,
+            types = listOf("ground"),
+        )
+        assertEquals(BindRules.Outcome.Bind(archaeologist, BlockPos(2, 64, 0)), BindRules.evaluate(input, { BindingShape.SINGLE }))
     }
 }

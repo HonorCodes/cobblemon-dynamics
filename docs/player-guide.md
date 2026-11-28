@@ -102,6 +102,8 @@ claim, level too low, or recovering Work Stamina) and its active trait badges.
   it for 5 minutes.
 - When two roles fit one target, the role with the higher priority wins. For example, the Brew Stoker wins
   over the Brewer.
+- A Ground-type takes a free crop that needs to grow before an [Archaeological Site](#archaeological-site), even a
+  nearer one.
 - A pure Fairy-type never takes a target on its own: with no binding, it is a [healer](#healers). An unbound
   dual-type Fairy Cobblemon (such as Water and Fairy) heals first whenever a pasture ally needs a heal and the
   Fairy worker has enough Work Stamina for a heal (25% by default, reduced by its trait multipliers); when no
@@ -524,6 +526,30 @@ player from level 0 to level 166. The server config key `experienceCollector.cap
 | --- | --- |
 | Experience Collector | Shaped: iron ingots in the 4 corners, glass in the top middle and on both sides of the middle row, a block of lapis lazuli in the centre, and a hopper in the bottom middle. |
 
+## Archaeological Site
+
+The Archaeological Site is a block of packed sand with a fossil in it. A Ground-type
+[Archaeologist](#archaeologist) digs it for archaeology loot: the items of the vanilla archaeology sites and the
+fossils, evolution items and seeds of Cobblemon. After a dig the site is excavated, and it is ready again after
+4 hours of game time. You can place as many sites as you like.
+
+- Only a Cobblemon digs a site. A brush in your hand or in a dispenser does nothing to it, and the site never falls.
+- A dig finds an item 1 time in 2. Of the items found, 1 in 100 is rare: a Cobblemon fossil or an item of the
+  rare trail ruins. Loot drops beside the site, on the side of the worker, so a [Magnet](#magnet) collects it.
+- The biome of the site picks the loot: a snowy or cold biome and a cold ocean give the loot of the cold ocean
+  ruins, an ocean or a beach the loot of the warm ocean ruins, and a desert or badlands the loot of the desert
+  temple and the desert well. Any other biome gives the loot of the trail ruins. Each biome also has the Cobblemon
+  fossil sites of its kind. Build sites in more than one biome for more kinds of loot.
+- The time passes while the chunk of the site is unloaded, but not while the server is stopped. The server config key
+  `archaeologySite.regenTicks` sets the time (288,000 ticks by default).
+- A shovel breaks a site quickly. A broken excavated site keeps the time that it has left on its item, so the site
+  that you place from the item is excavated for the same time. A ready site drops a plain item.
+- With Jade installed, the tooltip of a site shows "Ready" or the time until it is ready.
+
+| Item | Recipe |
+| --- | --- |
+| Archaeological Site | Shapeless: any 2 pottery sherds (the tag `#minecraft:decorated_pot_sherds`, which holds the sherds of Cobblemon too), 1 brush, 3 sand and 3 gravel. Any sand of the tag `#c:sands`, red sand included, and any gravel of the tag `#c:gravels` works. |
+
 ## Farming
 
 Two roles work crops. A Ground-type is a Cultivator: it grows crops with the effect of bone meal. A Grass-type is a
@@ -590,6 +616,7 @@ built-in role files. A server can change them with a data pack (see [Role files]
 | [Brewer](#brewer) | `cobblemon_dynamics:brewer` | Poison | Brewing stand | Auto | |
 | [Cultivator](#cultivator) | `cobblemon_dynamics:cultivator` | Ground | A crop that bone meal grows | Auto | |
 | [Harvester](#harvester) | `cobblemon_dynamics:harvester` | Grass | A fully grown crop | Auto | |
+| [Archaeologist](#archaeologist) | `cobblemon_dynamics:archaeologist` | Ground | An Archaeological Site that is ready, after any free Cultivator target | Auto | |
 | [Picker](#picker) | `cobblemon_dynamics:picker` | Bug and Flying, both | A ripe apricorn | Auto, never the Work Leash | |
 | [Freezer](#freezer) | `cobblemon_dynamics:freezer` | Ice | A water source under air | Auto, no Quick Work | |
 | [Sentry](#sentry) | `cobblemon_dynamics:sentry` | Dark | Its own pasture's work area | Auto, no Quick Work, never the Work Leash | |
@@ -609,7 +636,8 @@ Many roles also work the machines of other mods, each with a role file that load
 role sections below describe them, and [Other mods](#other-mods) lists them by mod.
 
 Level changes the output of the Generator, the Pump, the Muse, Telekinesis, the Magnet, Tailwind, the
-Cultivator, the Lumberjack, the Freezer, the Soul Collector and the Heater. The Superheater superheats only
+Cultivator, the Lumberjack, the Freezer, the Soul Collector and the Heater, and the Work Stamina that a dig of the
+Archaeologist costs. The Superheater superheats only
 from level 50, and the Stoker works the blast furnaces of Immersive Engineering and Railcraft Reborn only from
 level 50. Every other role works the same at every level.
 
@@ -1005,6 +1033,44 @@ its player may break that block. A refused apricorn waits 6,000 ticks. See [Land
 
 **Role file parameters:** `harvest_ticks` (20), `levels_per_extra_crop` (10) and `max_extra_crops` (10). The role
 file sets `"type_match": "all"`, so a Cobblemon needs both types, and `"leash": false`, so no leash binds it.
+
+### Archaeologist
+
+**Types:** Ground. **Level:** the cost of a dig falls with level. **Move:** Bulldoze, with the dust of Sand Attack.
+**Assignment:** Auto.
+
+**Target:** an [Archaeological Site](#archaeological-site) that is ready.
+
+A Ground-type digs a site for 60 ticks, then rolls the site's loot, drops it beside the site on its own side and
+leaves the site excavated. Dust flies from the worker to the site, with no sound. An empty roll excavates the site too.
+At an excavated site the worker waits in Standby, and it moves to a ready site after 10 seconds.
+
+**Crops first.** A Ground-type is also a [Cultivator](#cultivator). While it has a free crop that needs to grow in its
+work area, or a free pot of Botany Pots, it takes the crop and leaves the sites alone, even a nearer site. When every
+crop is fully grown, it digs. A Work Leash binding to a site keeps the worker at the site, and Quick Work at a site
+makes the Cobblemon an Archaeologist for that order.
+
+**Work Stamina.** Each dig costs a large share of Work Stamina once, at its end, on top of the drain of work. The share
+falls with level, from 75% at level 1 to 25% at level 100, and the worker's [trait multiplier](#progression) divides
+it. A Majestic worker and a Dark-type at night pay less, as they do for every role. The multiplier never makes a dig
+faster.
+
+| Worker | Share per dig | Digs on a full bar |
+| --- | --- | --- |
+| Level 1 | 75% | 1 |
+| Level 50 | 50.3% | 1 |
+| Level 100 | 25% | 4 |
+| Level 100 legendary (×2.0) | 12.5% | 8 |
+| Level 100 legendary and Shiny (×2.3) | 10.9% | 9 |
+
+A worker never digs at a discount. With less Work Stamina than its next dig costs, it turns Tired and goes to rest
+before it digs, and it digs again when it is rested.
+
+The Archaeologist breaks no block, so it asks the land claim checks of a role that uses a block. See
+[Land claims](#land-claims).
+
+**Role file parameters:** `dig_ticks` (60). The role file sets `"defers_to": ["cobblemon_dynamics:cultivator",
+"cobblemon_dynamics:pot_cultivator"]`.
 
 ### Freezer
 
@@ -1452,6 +1518,7 @@ in the `serverconfig/` folder of a world overrides it for that world.
 | `compat.cobbleworkers` | `true` | `true`, `false` | With Cobbleworkers installed, mark the workers of Work Mode pastures as resting for Cobbleworkers. |
 | `compat.cobblebase` | `true` | `true`, `false` | With Cobblebase installed, stop its pasture behavior in Work Mode pastures. |
 | `experienceCollector.capacity` | 100,000 | 1,000 to 1,000,000 | Most XP that one [Experience Collector](#experience-collector) holds. A collector that holds more after you lower the value keeps its XP, and takes no more until it holds less. |
+| `archaeologySite.regenTicks` | 288,000 | 1,200 to 2,592,000 | Ticks of game time from a dig until an [Archaeological Site](#archaeological-site) is ready again. 288,000 ticks is 4 hours. A change applies from the next dig of each site. |
 | `progression.shinyMultiplier` | 1.15 | 1.0 to 5.0 | Multiplier for a Shiny worker. |
 | `progression.alphaMultiplier` | 1.25 | 1.0 to 5.0 | Multiplier for an Alpha worker. |
 | `progression.majesticMultiplier` | 1.35 | 1.0 to 5.0 | Multiplier for a Majestic worker of Cobblemon Majesty. |
@@ -1485,7 +1552,10 @@ while the target needs no work, and its Cobblemon waits there with no time limit
 `true`, and the Freezer's and the Sentry's files set `false`. Two more optional keys came with 1.2.1. With `"type_match": "all"`, a
 Cobblemon needs every type of the file's `types`, and with `"any"`, the default, one of them is enough. With
 `"leash": false`, no Work Leash binds the role. The default is `true`. The [Picker](#picker)'s file sets both, and
-the [Sentry](#sentry)'s file sets `"leash": false`.
+the [Sentry](#sentry)'s file sets `"leash": false`. Version 2.1 adds the optional key `defers_to`, a list of ids. An
+auto-assigned worker takes no target of the role while it has a free target that needs work of a role that the list
+names, by the role's id or by the id of its handler. A Work Leash binding ignores the list. The
+[Archaeologist](#archaeologist)'s file names both Cultivators.
 
 The `effect` object holds these keys:
 

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cobblemon_dynamics:archaeological_site",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": ["cobblemon_dynamics:site_regen_remaining"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cobblemon_dynamics:blocks/archaeological_site"
+}

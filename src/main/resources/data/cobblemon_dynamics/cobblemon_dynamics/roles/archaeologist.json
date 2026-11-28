@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "handler": "cobblemon_dynamics:archaeology",
+  "types": ["ground"],
+  "auto_assign": true,
+  "priority": 0,
+  "range": 6.0,
+  "defers_to": ["cobblemon_dynamics:cultivator", "cobblemon_dynamics:pot_cultivator"],
+  "params": { "dig_ticks": 60 },
+  "effect": {
+    "loop_ticks": 40,
+    "idle_ticks": 40,
+    "animations": ["bulldoze", "physical", "special"],
+    "actor_particles": ["cobblemon:sandattack_residual"],
+    "target_particles": ["cobblemon:sandattack_impactresidual"]
+  }
+}

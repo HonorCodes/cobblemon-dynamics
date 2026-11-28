@@ -91,6 +91,14 @@ class ConfigTest {
     }
 
     @Test
+    fun `CD-ARC-09 an Archaeological Site regrows after 288,000 ticks by default, from 1,200 to 2,592,000`() {
+        assertEquals(288_000, EngineSettings.DEFAULT.archaeologySiteRegenTicks)
+        assertTrue(ServerConfig.hasKey(SITE_REGEN_TICKS))
+        for (n in listOf(1_200, 288_000, 2_592_000)) assertTrue(ServerConfig.isValid(SITE_REGEN_TICKS, n), "$n is refused")
+        for (n in listOf(1_199, 2_592_001, 0)) assertFalse(ServerConfig.isValid(SITE_REGEN_TICKS, n), "$n is accepted")
+    }
+
+    @Test
     fun `CD-QWK-35 CD-LND-15 the server config holds the keys of CD-CFG-01 and no claim key`() =
         assertEquals(CFG_01_KEYS.toSet(), keys(ServerConfig.SPEC.spec).toSet())
 
@@ -152,6 +160,7 @@ class ConfigTest {
     private companion object {
         const val WORKERS_PER_CONTAINER = "logistics.maxWorkersPerContainer"
         const val COLLECTOR_CAPACITY = "experienceCollector.capacity"
+        const val SITE_REGEN_TICKS = "archaeologySite.regenTicks"
 
         /** The keys of the spec's Config section, in the order that the config file writes them. The test pack looks for the same keys. */
         val CFG_01_KEYS = listOf(
@@ -161,7 +170,7 @@ class ConfigTest {
             "leash.pendingSelectionTicks", WORKERS_PER_CONTAINER, "quickWork.enabled", "quickWork.targetRange", "quickWork.leashRange",
             "stamina.ticksPerLevel", "stamina.healerRecoveryMinutesAtLevel1", "stamina.healerRecoveryMinutesAtLevel100",
             "stamina.flushIntervalTicks", "beds.speedFactors", "heal.cost", "heal.lowStaminaThreshold", "roles.disabled",
-            "compat.cobbleworkers", "compat.cobblebase", COLLECTOR_CAPACITY,
+            "compat.cobbleworkers", "compat.cobblebase", COLLECTOR_CAPACITY, SITE_REGEN_TICKS,
             "progression.shinyMultiplier", "progression.alphaMultiplier", "progression.majesticMultiplier",
             "progression.moveMasteryMultiplier", "progression.mateMultiplier", "progression.workXpEnabled",
             "progression.friendshipEnabled", "progression.baseSlackChance", "progression.slackCheckTicks",

@@ -69,6 +69,7 @@ SERVER_CONFIG_KEYS = (
     "stamina.ticksPerLevel", "stamina.healerRecoveryMinutesAtLevel1", "stamina.healerRecoveryMinutesAtLevel100",
     "stamina.flushIntervalTicks", "beds.speedFactors", "heal.cost", "heal.lowStaminaThreshold", "roles.disabled",
     "compat.cobbleworkers", "compat.cobblebase", "experienceCollector.capacity",
+    "archaeologySite.regenTicks",
     "progression.shinyMultiplier", "progression.alphaMultiplier", "progression.majesticMultiplier",
     "progression.moveMasteryMultiplier", "progression.mateMultiplier", "progression.workXpEnabled",
     "progression.friendshipEnabled", "progression.baseSlackChance", "progression.slackCheckTicks",
@@ -605,12 +606,12 @@ LOAD_LINES = (
               "cobblemon_dynamics:pasture_panel_close, cobblemon_dynamics:leash_overview_request, "
               "cobblemon_dynamics:area_watch]"),
     # CD-CMP-10: every role file loads and is active: the 24 with no condition and the AE2 Crank's, beside AE2.
-    re.escape("Roles: 25 loaded, 25 active, 0 disabled []"),
+    re.escape("Roles: 26 loaded, 26 active, 0 disabled []"),
 )
 # CD-CMP-10: without Create and AE2, the 7 roles of Create's handlers are disabled, each with its reason.
 CREATE_ROLES = ("cranker", "fan_catalyst_fire", "fan_catalyst_ghost", "fan_catalyst_water", "superheater", "tailwind",
                 "wheel_driver")
-ROLES_WITHOUT_CREATE = (re.escape("Roles: 24 loaded, 17 active, 7 disabled [")
+ROLES_WITHOUT_CREATE = (re.escape("Roles: 25 loaded, 18 active, 7 disabled [")
                         + ", ".join(re.escape(f"cobblemon_dynamics:{role} (handler ") + r"[a-z_:]+ is not registered\)"
                                     for role in CREATE_ROLES)
                         + re.escape("]"))

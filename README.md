@@ -132,6 +132,7 @@ types together.
 | Ice | Freezer | Surface water, which it ices over on top within 5 blocks of itself | Ice Beam | Auto, no Quick Work | 1.2 |
 | Fire | Heater | The heat valves of Mekanism, and the heat machines of PneumaticCraft | Ember | Auto on Mekanism, leash only on PneumaticCraft | 1.2 |
 | Dark | Sentry | Its own Work Mode pasture, keeping natural monster spawns out of the work area | Snarl | Auto, no Quick Work, no leash | 2.0 |
+| Ground | Archaeologist | An [Archaeological Site](#archaeological-site), which it digs for archaeology loot and Cobblemon fossils, after any free crop that needs to grow | Bulldoze, Sand Attack dust | Auto | 2.1 |
 
 A worker of an **Auto** role takes the nearest free target on its own. It also takes a
 Work Leash binding or a Quick Work order, except the Healer, the Picker, the Freezer and
@@ -207,6 +208,25 @@ orbs of a player's death for 5 minutes.
 The spec sheet areas XPC and SOU hold the exact rules. See
 [the player guide](docs/player-guide.md#experience-collector) and
 [ADR 0018](docs/adr/0018-experience-collector-and-soul-collector.md).
+
+## Archaeological Site
+
+Version 2.1 adds the **Archaeological Site**, a craftable block of packed sand in the style of suspicious sand. A
+Ground-type **Archaeologist** in a Work Mode pasture digs it for the loot of the vanilla archaeology sites and the
+fossils, evolution items and seeds of Cobblemon. A dig finds an item 1 time in 2, and 1 find in 100 is rare. The biome
+of the site picks the loot: cold, ocean, desert or the trail ruins elsewhere. After a dig the site regrows in 4 hours of
+game time (the server config key `archaeologySite.regenTicks`), and you can place as many sites as you like.
+
+- Each dig costs a large share of Work Stamina: 75% at level 1, 25% at level 100, and less with the trait
+  multipliers, for example 12.5% for a level 100 legendary. A worker with less Work Stamina than a dig costs rests first.
+- A Ground-type keeps its crops first: it digs only while no free crop of its work area needs to grow. A Work Leash
+  binding keeps it at one site.
+- Only a Cobblemon digs a site. A brush does nothing to it, and a broken site keeps its regrowth time on the item.
+- **Recipe:** shapeless, any 2 pottery sherds (the sherds of Cobblemon and of other mods included), 1 brush, 3 sand and
+  3 gravel.
+
+The spec sheet area ARC holds the exact rules. See [the player guide](docs/player-guide.md#archaeological-site) and
+[ADR 0025](docs/adr/0025-archaeological-site-and-archaeologist.md).
 
 ## Farming
 
@@ -381,7 +401,7 @@ NAV, PRG, SNT and SHF, and the row CD-MUS-07, hold the exact compatibility and 2
 
 | Document | Contents |
 | --- | --- |
-| [docs/player-guide.md](docs/player-guide.md) | How to play: Work Mode, the Pasture Shelf, the Work Leash, Quick Work, land claims, Work Stamina, beds, healers, progression, the Charge Cell, the Experience Collector, farming, every role, config, commands, other mods and known limits |
+| [docs/player-guide.md](docs/player-guide.md) | How to play: Work Mode, the Pasture Shelf, the Work Leash, Quick Work, land claims, Work Stamina, beds, healers, progression, the Charge Cell, the Experience Collector, the Archaeological Site, farming, every role, config, commands, other mods and known limits |
 | [docs/modpack-integration.md](docs/modpack-integration.md) | For pack and server maintainers: dependencies, server defaults, claim mods, farming roles, the mods that the roles support with their tags and load lines, mixins, payloads, saved data and what is tested |
 | [docs/testing/manual-checklist.md](docs/testing/manual-checklist.md) | The manual play-test checklist for the Demo rows |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, data flow, integration points, art and milestones |
@@ -417,6 +437,7 @@ Architecture decision records:
 | [0022](docs/adr/0022-surface-spots-voxel-sight-and-zone-tether.md) | Surface spots, voxel-ray sight and idle zone tether |
 | [0023](docs/adr/0023-variant-mastery-mate-and-work-progression.md) | Variant, Move Mastery and Mate multipliers, Slacking Off and Work XP |
 | [0024](docs/adr/0024-dark-sentry-pasture-shelf-and-jade.md) | Dark Sentry, Campfire Pot, Pasture Shelf and Jade |
+| [0025](docs/adr/0025-archaeological-site-and-archaeologist.md) | The Archaeological Site and the Ground-type Archaeologist |
 
 ## Contributing
 

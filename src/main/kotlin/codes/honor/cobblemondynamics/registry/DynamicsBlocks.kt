@@ -7,6 +7,8 @@ import codes.honor.cobblemondynamics.bed.BedTier
 import codes.honor.cobblemondynamics.cell.ChargeCellBlock
 import codes.honor.cobblemondynamics.cell.ChargeCellBlockEntity
 import codes.honor.cobblemondynamics.cell.ChargeCellRules
+import codes.honor.cobblemondynamics.site.ArchaeologySiteBlock
+import codes.honor.cobblemondynamics.site.ArchaeologySiteBlockEntity
 import codes.honor.cobblemondynamics.xp.ExperienceCollectorBlock
 import codes.honor.cobblemondynamics.xp.ExperienceCollectorBlockEntity
 import codes.honor.cobblemondynamics.xp.XpFluids
@@ -35,8 +37,8 @@ import net.neoforged.neoforge.registries.DeferredRegister
 import java.util.function.Supplier
 
 /**
- * The mod's blocks, their items and their block entity types: the beds (CD-BED-01), the Charge Cell (CD-GEN-08) and the Experience
- * Collector (CD-XPC-01).
+ * The mod's blocks, their items and their block entity types: the beds (CD-BED-01), the Charge Cell (CD-GEN-08), the Experience
+ * Collector (CD-XPC-01) and the Archaeological Site (CD-ARC-01).
  */
 object DynamicsBlocks {
     val BLOCKS: DeferredRegister.Blocks = DeferredRegister.createBlocks(MOD_ID)
@@ -89,6 +91,24 @@ object DynamicsBlocks {
             it.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
         }
 
+    /** CD-ARC-01: the Archaeological Site, its item and its block entity type, which never ticks. */
+    val ARCHAEOLOGICAL_SITE: DeferredBlock<ArchaeologySiteBlock> =
+        BLOCKS.registerBlock("archaeological_site", ::ArchaeologySiteBlock, siteProperties())
+
+    val ARCHAEOLOGICAL_SITE_ITEM: DeferredItem<BlockItem> = ITEMS.registerSimpleBlockItem(ARCHAEOLOGICAL_SITE)
+
+    val ARCHAEOLOGICAL_SITE_TYPE: DeferredHolder<BlockEntityType<*>, BlockEntityType<ArchaeologySiteBlockEntity>> =
+        BLOCK_ENTITIES.register(
+            "archaeological_site",
+            Supplier { BlockEntityType.Builder.of(::ArchaeologySiteBlockEntity, ARCHAEOLOGICAL_SITE.get()).build(null) },
+        )
+
+    /** CD-ARC-11: the ticks until an excavated site is ready, on the item of a broken one. Saved and synced, as the other components are. */
+    val SITE_REGEN_REMAINING: DeferredHolder<DataComponentType<*>, DataComponentType<Int>> =
+        COMPONENTS.registerComponentType("site_regen_remaining") {
+            it.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
+        }
+
     fun register(modBus: IEventBus) {
         BLOCKS.register(modBus)
         ITEMS.register(modBus)
@@ -126,6 +146,12 @@ object DynamicsBlocks {
         .mapColor(MapColor.METAL)
         .sound(SoundType.METAL)
         .strength(3.0f, 6.0f)
+
+    /** Like sand, which a shovel mines quickly. */
+    private fun siteProperties(): BlockBehaviour.Properties = BlockBehaviour.Properties.of()
+        .mapColor(MapColor.SAND)
+        .sound(SoundType.SAND)
+        .strength(0.5f)
 
     /** Like a vanilla bed: soft, quick to break, not solid to light, and a piston breaks it. */
     private fun properties(tier: BedTier): BlockBehaviour.Properties = BlockBehaviour.Properties.of()

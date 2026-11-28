@@ -1,0 +1,27 @@
+# archaeological_site: drawn by hand, a packed sand face with a ringed fossil half out of the sand
+size 16 16
+palette
+  a #d8c08c sand
+  b #e9d9a8 light grain
+  c #c2a46c dark grain
+  d #a4864f shadow
+  e #f1e8d0 fossil
+  f #d2c39e fossil shade
+  g #8a6b3d fossil groove
+pixels
+aabaaacaaaabaaca
+acaaabaabaaacaaa
+aaaaaaaaaacaaaab
+abaacaaabaaaaaca
+aaaaaaacaaabaaaa
+aacabaaaaaaaaaba
+aaaaaaabaacaaaaa
+abaaaacaaaaaabaa
+aaaaaaaaaeeeeaca
+acabaaaadeffffea
+aaaaaaaaefggdfea
+abaacaaaefgedfea
+aaaaaabadefgffda
+acaaaaaaadeffdaa
+aaabacaaaaddddab
+abaaaaacaaaaacaa

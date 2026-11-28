@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "excavated=false": { "model": "cobblemon_dynamics:block/archaeological_site" },
+    "excavated=true": { "model": "cobblemon_dynamics:block/archaeological_site_excavated" }
+  }
+}

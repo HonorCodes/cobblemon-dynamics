@@ -33,6 +33,7 @@ object ServerConfig {
     private val quickWorkLeashRange: ModConfigSpec.IntValue
     private val maxWorkersPerContainer: ModConfigSpec.IntValue
     private val experienceCollectorCapacity: ModConfigSpec.IntValue
+    private val archaeologySiteRegenTicks: ModConfigSpec.IntValue
     private val shinyMultiplier: ModConfigSpec.DoubleValue
     private val alphaMultiplier: ModConfigSpec.DoubleValue
     private val majesticMultiplier: ModConfigSpec.DoubleValue
@@ -231,6 +232,15 @@ object ServerConfig {
         )
         b.pop()
 
+        b.comment("The Archaeological Site block.").push("archaeologySite")
+        archaeologySiteRegenTicks = b.int(
+            "regenTicks",
+            d.archaeologySiteRegenTicks,
+            ConfigRanges.SITE_REGEN_TICKS,
+            "Game ticks from a dig until the site is ready again. 288000 is 4 hours. A change applies to the next dig of each site.",
+        )
+        b.pop()
+
         b.comment("Variant, Move Mastery, Mate, Work XP, Friendship and Slacking progression.").push("progression")
         shinyMultiplier = b.double(
             "shinyMultiplier",
@@ -317,6 +327,7 @@ object ServerConfig {
         quickWorkLeashRange = quickWorkLeashRange.get(),
         maxWorkersPerContainer = maxWorkersPerContainer.get(),
         experienceCollectorCapacity = experienceCollectorCapacity.get(),
+        archaeologySiteRegenTicks = archaeologySiteRegenTicks.get(),
         shinyMultiplier = shinyMultiplier.get(),
         alphaMultiplier = alphaMultiplier.get(),
         majesticMultiplier = majesticMultiplier.get(),
