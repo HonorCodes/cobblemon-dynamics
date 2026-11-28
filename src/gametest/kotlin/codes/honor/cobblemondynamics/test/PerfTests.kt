@@ -12,6 +12,7 @@ import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
 import net.neoforged.neoforge.gametest.GameTestHolder
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate
 import org.apache.logging.log4j.Level
@@ -36,10 +37,11 @@ class PerfTests {
     @GameTest(template = "floor_41x8x41", timeoutTicks = TIMEOUT_TICKS)
     fun cdPerf01And02ReferenceWorld(helper: GameTestHelper) {
         val owner = TestKit.owner(helper)
+        val furnaces = mutableListOf<AbstractFurnaceBlockEntity>()
         val workers = PASTURES.flatMap { center ->
             val pasture = TestKit.placePasture(helper, center, owner)
             TestKit.workMode(pasture, true)
-            for (offset in FURNACE_OFFSETS) TestKit.furnace(helper, center.offset(offset), ItemStack(Items.RAW_IRON, 64))
+            for (offset in FURNACE_OFFSETS) furnaces += TestKit.furnace(helper, center.offset(offset), ItemStack(Items.RAW_IRON, 64))
             List(WORKERS_PER_PASTURE) { TestKit.tether(helper, pasture, owner, "charmander level=50") }
         }
         val tap = DynamicsLogTap()
@@ -50,6 +52,7 @@ class PerfTests {
         var allWorkingAt = -1L
         var recording = false
         helper.onEachTick {
+            keepStocked(furnaces)
             val working = workers.count { TestKit.workerOf(helper, it)?.status == WorkerStatus.WORKING }
             if (!recording) {
                 placeOnSpots(helper, workers)
@@ -91,6 +94,17 @@ class PerfTests {
         helper.assertTrue(repeated.isEmpty(), "CD-PERF-05: Dynamics logged these warnings more than once: $repeated")
         LOGGER.info("CD-PERF-05 {} Dynamics log lines after the warm-up: {}", lines.size, lines)
         helper.succeed()
+    }
+
+    /**
+     * Keeps each furnace cooking for the whole run. A level 50 Stoker cooks at about 3 times the furnace's speed (CD-STK-08), so
+     * 64 raw iron would run out before the measured ticks end. The same item in the input slot keeps the cooking progress.
+     */
+    private fun keepStocked(furnaces: List<AbstractFurnaceBlockEntity>) {
+        for (furnace in furnaces) {
+            if (furnace.getItem(INPUT_SLOT).count < STOCK_FLOOR) furnace.setItem(INPUT_SLOT, ItemStack(Items.RAW_IRON, 64))
+            if (furnace.getItem(OUTPUT_SLOT).count > STOCK_FLOOR) furnace.setItem(OUTPUT_SLOT, ItemStack.EMPTY)
+        }
     }
 
     /**
@@ -163,6 +177,9 @@ class PerfTests {
         const val TEST_LOGGERS = "codes.honor.cobblemondynamics.test."
 
         const val WORKERS_PER_PASTURE = 8
+        const val INPUT_SLOT = 0
+        const val OUTPUT_SLOT = 2
+        const val STOCK_FLOOR = 32
         const val WARM_UP_TICKS = 200L
 
         /** Past the engine's 600-tick travel timeout: a worker that has not started by now waits 6,000 ticks for its retry. */
