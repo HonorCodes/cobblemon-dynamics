@@ -1,5 +1,9 @@
 package codes.honor.cobblemondynamics.handler.tree
 
+import codes.honor.cobblemondynamics.engine.SpotGrid
+import codes.honor.cobblemondynamics.engine.TargetShape
+import codes.honor.cobblemondynamics.engine.WorkArea
+import codes.honor.cobblemondynamics.engine.WorkSpots
 import codes.honor.cobblemondynamics.handler.farming.SaplingRules
 import codes.honor.cobblemondynamics.handler.tree.TreeGrid.Companion.DARK_OAK_SAPLING
 import codes.honor.cobblemondynamics.handler.tree.TreeGrid.Companion.DT_OAK_BRANCH
@@ -8,8 +12,10 @@ import codes.honor.cobblemondynamics.handler.tree.TreeGrid.Companion.MAX_LOGS
 import codes.honor.cobblemondynamics.handler.tree.TreeGrid.Companion.OAK_LOG
 import codes.honor.cobblemondynamics.handler.tree.TreeGrid.Companion.SPRUCE_SAPLING
 import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -296,5 +302,56 @@ class TreeRulesTest {
         assertTrue(TreeRules.allowsSpotBelow(grid.read(placedLeaf)))
         assertFalse(TreeRules.allowsSpotBelow(grid.read(naturalLeaf)))
         assertFalse(TreeRules.allowsSpotBelow(grid.read(log)))
+    }
+
+    @Test
+    fun `CD-ASG-09 natural leaves and logs around a grown trunk do not block line of sight while placed leaves and walls do`() {
+        val trunk = BlockPos(0, 1, 0)
+        val grid = TreeGrid()
+        grid.log(trunk)
+        val upperLog = grid.log(trunk.above())
+        val lowLeaves =
+            (-1..1).flatMap { dx -> (-1..1).map { dz -> BlockPos(trunk.x + dx, trunk.y, trunk.z + dz) } }
+                .filter { it != trunk }
+                .map { grid.leaf(it, persistent = false) }
+        val placedLeaf = grid.leaf(BlockPos(2, 1, 0), persistent = true)
+        val wall = grid.block(BlockPos(0, 1, 2), "minecraft:stone")
+
+        val baseFacts = grid.read(trunk)
+        for (leaf in lowLeaves) assertTrue(TreeRules.isPartOfTarget(baseFacts, grid.read(leaf)))
+        assertTrue(TreeRules.isPartOfTarget(baseFacts, grid.read(upperLog)))
+        assertFalse(TreeRules.isPartOfTarget(baseFacts, grid.read(placedLeaf)))
+        assertFalse(TreeRules.isPartOfTarget(baseFacts, grid.read(wall)))
+
+        val saplingGrid = TreeGrid().apply {
+            sapling(trunk)
+            leaf(trunk.west(), persistent = false)
+        }
+        assertFalse(TreeRules.isPartOfTarget(saplingGrid.read(trunk), saplingGrid.read(trunk.west())))
+
+        val occupied = (lowLeaves + listOf(trunk, upperLog, placedLeaf, wall)).toSet()
+        val spotGrid = object : SpotGrid {
+            override fun isStandable(x: Int, y: Int, z: Int): Boolean =
+                y == 1 && BlockPos(x, y, z) !in occupied && BlockPos(x, y + 1, z) !in occupied
+
+            override fun blocksSight(x: Int, y: Int, z: Int): Boolean {
+                if (y <= 0) return true
+                val pos = BlockPos(x, y, z)
+                if (pos !in occupied) return false
+                return pos != trunk && !TreeRules.isPartOfTarget(grid.read(trunk), grid.read(pos))
+            }
+        }
+        val targetCenter = Vec3.atCenterOf(trunk)
+        assertTrue(WorkSpots.hasLineOfSight(spotGrid, Vec3(-2.5, 1.5, 0.5), targetCenter))
+        assertFalse(WorkSpots.hasLineOfSight(spotGrid, Vec3(3.5, 1.5, 0.5), targetCenter))
+        assertFalse(WorkSpots.hasLineOfSight(spotGrid, Vec3(0.5, 1.5, 3.5), targetCenter))
+
+        val area = WorkArea(trunk, 8, 6)
+        val shape = TargetShape.around(trunk) { it == trunk || TreeRules.isPartOfTarget(grid.read(trunk), grid.read(it)) }
+        val chosen = WorkSpots.find(spotGrid, area, shape, targetCenter, 6.0, Vec3(-3.5, 1.0, 0.5)) {
+            TreeRules.allowsSpotBelow(grid.read(it.below()))
+        }
+        assertNotNull(chosen)
+        assertEquals(BlockPos(-2, 1, 0), chosen)
     }
 }

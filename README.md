@@ -13,19 +13,24 @@ and crops of many other mods, such as Immersive Engineering, Mekanism and Botany
 
 ## Status
 
-**Version 1.2.2 is the latest release.** Download it from the
-[GitHub releases](https://github.com/HonorCodes/cobblemon-dynamics/releases) or CurseForge. Version 1.2.2 fixes bugs of
-1.2.1: Work Leash bindings at chunk borders and in rows of saplings, wide workers stuck at the pasture block, and the
-rescue of workers from a tree that grew on them. Version 1.2.1 added the
-Picker, lets a dual-type Cobblemon do the roles of both its types, makes the Lumberjack and the Harvester always replant,
-and lets the Cultivator and the Harvester work 1 extra crop per 10 levels. Version 1.2 added four roles: the [Lumberjack](#lumberjack), the Soul Collector with its [Experience Collector](#experience-collector), the
-[Freezer](#freezer) and the Heater. The existing roles also work the machines and crops of many other mods, with no
-setup (see [Compatibility](#compatibility)). Version 1.1 added two farming roles, the Cultivator and the Harvester (see
+**Version 1.2.2 is the latest published release.** Download it from the
+[GitHub releases](https://github.com/HonorCodes/cobblemon-dynamics/releases) or CurseForge. Version 2.0.0 is built on
+`main` (awaiting its `v2.0.0` release tag) and adds shared pastures with teammate/contributor access and **Access
+Lock**, the fold-out **Pasture Shelf** with per-pasture **Work Radius** (`4`, `8`, `12` or `16`) and a persistent 3D
+**Show Work Area** wireframe, surface-aware work spots and an idle zone tether, variant/mastery/mate progression
+multipliers with **Slacking Off**, passive Work XP and Friendship, the Dark-type [Sentry](#roles) and Cobblemon Campfire
+Pot stoking, `IdleReason` diagnostics, and optional Jade `15.10.6` world-HUD tooltips. Version 1.2.2 fixed Work Leash
+bindings at chunk borders and in rows of saplings, wide workers stuck at the pasture block, and worker rescue from trees
+that grew on them. Version 1.2.1 added the Picker, dual-type role switching,
+full Harvester and Lumberjack replanting, and 1 extra crop per 10 levels on the Cultivator and Harvester. Version 1.2 added
+four roles — the [Lumberjack](#lumberjack), the Soul Collector with its [Experience Collector](#experience-collector), the
+[Freezer](#freezer) and the Heater — and zero-setup support for the machines and crops of other mods (see
+[Compatibility](#compatibility)). Version 1.1 added two farming roles, the Cultivator and the Harvester (see
 [Farming](#farming)).
 
 The design is in the [spec sheet](docs/plans/2026-11-09-v1-spec-sheet.md). The release plans are the
-[1.0.0 plan](docs/plans/2026-11-11-phase-3-release.md), the [1.1 plan](docs/plans/2026-11-12-v1.1-farming.md) and the
-[1.2 plan](docs/plans/2026-11-15-v1.2-new-roles-and-compat.md).
+[1.0.0 plan](docs/plans/2026-11-11-phase-3-release.md), the [1.1 plan](docs/plans/2026-11-12-v1.1-farming.md), the
+[1.2 plan](docs/plans/2026-11-15-v1.2-new-roles-and-compat.md) and the [2.0 plan](docs/plans/2026-11-28-v2.0-plan.md).
 
 Version 1.0 shipped in three phases:
 
@@ -38,10 +43,10 @@ Version 1.0 shipped in three phases:
 ## How it works
 
 1. Put Cobblemon in a Cobblemon Pasture Block.
-2. Open the pasture and turn on **Work Mode**.
+2. Open the pasture and turn on **Work Mode** from the **Pasture Shelf** beside the panel (where you can also step **Work Radius** across `4`, `8`, `12` and `16`, toggle **Show Work Area**, or set **Access Lock**).
 3. Each Cobblemon looks for a machine or a crop in the pasture's **work area** that
-   matches its type. It walks to its target, faces it, and loops a move effect while it
-   works.
+   matches its type. It walks to its target over decorated floors (carpets, paths, slabs, leaves), faces it, and loops a move effect while it
+   works, staying tethered near its work area while idle.
 
 Rules that always apply:
 
@@ -54,12 +59,16 @@ Rules that always apply:
   Experience Collector in the same way. A crop takes one Cultivator and one Harvester at
   once, and a sapling takes one Cultivator and one Lumberjack.
 - **Only pastured Cobblemon work, with one exception.** A Cobblemon works only while it is in
-  a pasture with Work Mode on. The exception is Quick Work: a party Cobblemon that you send
+  a pasture with Work Mode on, including while its owner is offline or in another dimension. The exception is Quick Work: a party Cobblemon that you send
   out with R while you look at a block works that block. The
   [player guide](docs/player-guide.md#quick-work) explains when it stops. Wild Cobblemon
   never work.
-- **The pasture owner controls Work Mode.** Only the player who placed the pasture, or
-  an operator, can turn Work Mode on or off.
+- **Shared pastures and Access Lock.** While a pasture's **Access Lock** is off (the default),
+  its placer, operators, FTB Teams or Open Parties and Claims teammates of the placer, and any
+  player with a Cobblemon tethered to that pasture can toggle Work Mode, step Work Radius and
+  bind or flip workers. Turning **Access Lock** on restricts pasture controls to the placer,
+  their teammates and operators, while still letting a non-teammate sneak-right-click their own
+  tethered Cobblemon with the Work Leash to clear its binding.
 
 ### The Work Leash
 
@@ -68,15 +77,15 @@ give a specific Cobblemon a specific target. Some roles work only through the le
 
 | Action | Result |
 | --- | --- |
-| Right-click your pastured Cobblemon, then right-click a machine, a crop or a tree | Binds the Cobblemon to that machine, crop or tree |
+| Right-click a pastured Cobblemon on an authorized pasture, then right-click a machine, a crop or a tree | Binds the Cobblemon to that machine, crop or tree |
 | Right-click a Psychic-type, then a source container, then a destination | Binds a Telekinesis worker. The faces that you click are the faces it uses. |
 | Sneak + right-click the Cobblemon | Clears its binding |
 | Sneak + right-click a driven water wheel or hand crank | Flips the direction of that wheel or crank |
 | Sneak + right-click an encased fan with a Fire-type catalyst | Switches that fan between blasting and smoking |
 
-Only the player who bound the worker, the pasture's owner or an operator can flip a
+Authorized controllers of the worker's pasture (plus the binder or an operator) can flip a
 target. A leash binding takes the machine from a Cobblemon that the mod assigned
-automatically. Bindings stay through server restarts. A binding clears when the
+automatically. Bindings stay through server restarts and offline owners. A binding clears when the
 Cobblemon leaves its pasture (recall, another pasture, release, trade, or a broken
 pasture block), or when the machine is removed (broken, replaced, picked up with a
 wrench, or moved into a contraption). A leashed Cobblemon stays on its machine. A
@@ -91,7 +100,9 @@ anywhere within 32 blocks of the pasture block.
 A role is a job that a Cobblemon of a given type does on a specific block. A Cobblemon
 with two types does the roles of both types, one role at a time. Since 1.2.1 it switches to whichever of its roles has
 work on its target. For example, a Bug/Ground leashed to a tree fells it, replants it, grows the sapling with bone meal,
-and fells it again. A Grass/Ground grows its crop and then harvests it. A role whose type cell says "both" needs the two
+and fells it again. A Grass/Ground grows its crop and then harvests it. Since 2.0, an unbound dual-type Fairy Cobblemon
+(such as Water/Fairy Azumarill) also works auto-assign roles of its non-Fairy type whenever no pasture ally needs a heal,
+and releases that auto claim to heal as soon as an ally qualifies. A role whose type cell says "both" needs the two
 types together.
 
 | Type | Role | Works on | Move effect | Assignment | Added in |
@@ -156,6 +167,17 @@ worker raises each only up to the machine's own maximum. See
   Fairy-types.
 
 The spec sheet areas STA, BED and HEAL hold the exact rules and numbers.
+
+## Progression, Slacking Off and Pasture Shelf
+
+Version 2.0 adds worker progression traits, discipline breaks, passive growth and the Pasture Shelf:
+
+- **Traits and multipliers.** Shiny (`×1.15`), Alpha (`×1.25`, `+25%` Work Stamina capacity and `+1` area crop/fruit/water cell), Majestic (`×1.35` and `15%` slower drain, with zero hard dependency on Cobblemon Majesty), Move Mastery (`×1.20` for a `power >= 60` matching-type damaging move or a `mastery_moves` entry, playing the move's silent animation and particles), Mate (`×1.15` and `×1.5` passive Friendship for a male+female species or counterpart pair in one pasture), and Rare (`×2.0` for `legendary` or `mythical`) stack multiplicatively across output-scaled and pace-scaled roles. On machine-capped roles (`Stoker`, `Brew Stoker`, `Brewer`, `Wheel Driver`, `Cranker`, `Tailwind`, `Fan Catalyst`, `Sentry` and `Healer`), the combined multiplier divides Work Stamina drain (`drain / M`), and a `Stoker` with `M >= 1.5` also adds bonus furnace cook ticks.
+- **Work XP and Friendship.** Working workers earn passive Cobblemon XP (`4 + level / 15` per minute up to `maxPokemonLevel`, with `0` EVs) and passive Friendship (`+1` per 10 minutes, or `+2` beside an online owner or pasture mate).
+- **Slacking Off.** Pasture workers occasionally take a short `Slacking Off...` break inside the work area while keeping their claim; diligent Natures, higher-tier Dynamics beds and higher Friendship reduce the roll chance.
+- **Pasture Shelf, wireframe and idle reasons.** The fold-out Pasture Shelf beside Cobblemon's pasture screen holds **Work Mode**, **Work Radius** (`4`, `8`, `12`, `16`, clamped to `workArea.maxHorizontalRadius`), **Show Work Area** (a persistent 3D wireframe driven by `AreaWatchPayload` / `AreaBoundsPayload`) and **Access Lock**. Pasture slot tooltips and Work Leash head-bars show active trait badges and why a non-working Cobblemon is waiting (`IdleReason`).
+
+The spec sheet areas TEAM, NAV, PRG, SNT and SHF hold the exact rules.
 
 ## Charge Cell
 
@@ -330,15 +352,19 @@ into a source. The art is under the repository's MPL-2.0 license.
   [player guide](docs/player-guide.md#other-mods) tells what each role does there. See
   [ADR 0016](docs/adr/0016-zero-setup-optional-mod-compatibility.md) and
   [ADR 0020](docs/adr/0020-machines-and-crops-of-other-mods.md).
-- **Land claims.** With FTB Chunks, Open Parties and Claims or MineColonies on the server,
+- **Jade (`15.10.6`).** With Jade installed, looking at a worker, a worked machine or a
+  Dynamics bed shows its live role, state (including `Slacking Off...`), Work Stamina,
+  `IdleReason`, active traits and multiplier, or current worker/sleeper, with no setup.
+- **Land claims and team mods.** With FTB Chunks, Open Parties and Claims or MineColonies on the server,
   Quick Work and the workers of Work Mode pastures follow their land claims. Quick Work
-  asks about the player who sends the Cobblemon out. A pasture asks about its owner, also
-  while that player is offline. Each claim mod decides by its own rules, which include
-  its rules for teams, parties and allies. By default, an ally can use the machines in a
-  land claim of FTB Chunks, but not in a land claim of Open Parties and Claims. A
-  harvest that breaks a block also asks each claim mod whether the player may break
-  that block. See [the player guide](docs/player-guide.md#land-claims) and
-  [ADR 0014](docs/adr/0014-land-claims-for-work-mode-pastures.md).
+  asks about the player who sends the Cobblemon out. Since 2.0, a shared pasture checks the
+  stakeholder union (`{placer, pokemonOwner, binder}`) and allows an action when at least one
+  stakeholder passes every loaded claim mod, including while offline, and breaking roles
+  (`Harvester`, `Lumberjack`, `Freezer`) verify break permission before claiming a target. FTB
+  Teams and Open Parties and Claims also grant teammate access on shared and locked pastures.
+  See [the player guide](docs/player-guide.md#land-claims),
+  [ADR 0014](docs/adr/0014-land-claims-for-work-mode-pastures.md) and
+  [ADR 0021](docs/adr/0021-shared-pastures-and-team-access.md).
 - **Modded crops.** The Cultivator grows the blocks of the tag
   `#cobblemon_dynamics:cultivator_targets`, and the Harvester harvests the blocks of
   `#cobblemon_dynamics:harvester_targets`. Both tags hold `#minecraft:crops`, so they
@@ -348,19 +374,19 @@ into a source. The art is under the repository's MPL-2.0 license.
   [modpack integration page](docs/modpack-integration.md#farming-roles) lists the crops of
   each supported mod.
 
-The spec sheet areas CMP, QWK, LND, CRP, OPT, FIX, FUEL, AIR, KIN, HTR, FRM and MCH, and
-the row CD-MUS-07, hold the exact compatibility rules.
+The spec sheet areas CMP, QWK, LND, CRP, OPT, FIX, FUEL, AIR, KIN, HTR, FRM, MCH, TEAM,
+NAV, PRG, SNT and SHF, and the row CD-MUS-07, hold the exact compatibility and 2.0 rules.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [docs/player-guide.md](docs/player-guide.md) | How to play: Work Mode, the Work Leash, Quick Work, land claims, Work Stamina, beds, healers, the Charge Cell, the Experience Collector, farming, every role, config, commands, other mods and known limits |
+| [docs/player-guide.md](docs/player-guide.md) | How to play: Work Mode, the Pasture Shelf, the Work Leash, Quick Work, land claims, Work Stamina, beds, healers, progression, the Charge Cell, the Experience Collector, farming, every role, config, commands, other mods and known limits |
 | [docs/modpack-integration.md](docs/modpack-integration.md) | For pack and server maintainers: dependencies, server defaults, claim mods, farming roles, the mods that the roles support with their tags and load lines, mixins, payloads, saved data and what is tested |
 | [docs/testing/manual-checklist.md](docs/testing/manual-checklist.md) | The manual play-test checklist for the Demo rows |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, data flow, integration points, art and milestones |
-| [docs/roles.md](docs/roles.md) | Role catalog for all 18 types: Phase 1, Phase 2, the 1.1 and 1.2 roles, the machines of other mods and later ideas |
-| [docs/plans/2026-11-09-v1-spec-sheet.md](docs/plans/2026-11-09-v1-spec-sheet.md) | Requirements for 1.0, 1.1 and 1.2, each with an acceptance test |
+| [docs/roles.md](docs/roles.md) | Role catalog for all 18 types: Phase 1, Phase 2, the 1.1, 1.2, 1.2.1 and 2.0 roles, the machines of other mods and later ideas |
+| [docs/plans/2026-11-09-v1-spec-sheet.md](docs/plans/2026-11-09-v1-spec-sheet.md) | Requirements for 1.0, 1.1, 1.2 and 2.0, each with an acceptance test |
 | [docs/research/2026-11-09-integration-points.md](docs/research/2026-11-09-integration-points.md) | Cobblemon, Create, AE2 and NeoForge hooks, with pinned versions |
 
 Architecture decision records:
@@ -387,6 +413,10 @@ Architecture decision records:
 | [0018](docs/adr/0018-experience-collector-and-soul-collector.md) | The Experience Collector and the Soul Collector |
 | [0019](docs/adr/0019-freezer-area-job.md) | The Freezer, an area job |
 | [0020](docs/adr/0020-machines-and-crops-of-other-mods.md) | Machines and crops of other mods, the Heater, and fixes |
+| [0021](docs/adr/0021-shared-pastures-and-team-access.md) | Shared pastures, team access and stakeholder land claims |
+| [0022](docs/adr/0022-surface-spots-voxel-sight-and-zone-tether.md) | Surface spots, voxel-ray sight and idle zone tether |
+| [0023](docs/adr/0023-variant-mastery-mate-and-work-progression.md) | Variant, Move Mastery and Mate multipliers, Slacking Off and Work XP |
+| [0024](docs/adr/0024-dark-sentry-pasture-shelf-and-jade.md) | Dark Sentry, Campfire Pot, Pasture Shelf and Jade |
 
 ## Contributing
 
