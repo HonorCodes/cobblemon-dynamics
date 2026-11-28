@@ -29,6 +29,8 @@ object TreeRules {
 
     fun allowsSpotBelow(below: CellFacts): Boolean = !below.logTarget && !(below.leaves && !below.persistent)
 
+    fun isPartOfTarget(base: CellFacts, cell: CellFacts): Boolean = base.logTarget && (cell.logTarget || (cell.leaves && !cell.persistent))
+
     /**
      * CD-LUM-25, R89: a block of Dynamic Trees: a branch by the tag or by the hook ([CellFacts.dynamicBranch]), or any block of the
      * namespace `dynamictrees`, whatever its tags. The logs of a tree all have its base's block id ([TreeSearch.logs]), so the base

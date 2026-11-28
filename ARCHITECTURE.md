@@ -1,6 +1,6 @@
 # Cobblemon Dynamics architecture
 
-Status: approved for version 1.0 on 2026-11-09, and kept in step with the code through version 1.2.
+Status: approved for version 1.0 on 2026-11-09, and kept in step with the code through version 2.0.0.
 
 The [spec sheet](docs/plans/2026-11-09-v1-spec-sheet.md) holds the testable requirements. This
 document explains how the parts fit together. The [ADRs](docs/adr/) record why each major choice
@@ -15,8 +15,16 @@ a Create water wheel. An Electric-type pushes Forge Energy (FE) into a machine. 
 furnace lit. Version 1.0 has 15 roles across 13 types, a Work Stamina cycle with four bed tiers, and
 Fairy-type healers. Version 1.1 adds the two farming roles. Version 1.2 adds the Lumberjack, the Soul Collector
 with the Experience Collector block, the Freezer and the Heater, and lets the existing roles work the machines
-and crops of the mods of [ADR-0016](docs/adr/0016-zero-setup-optional-mod-compatibility.md). [docs/roles.md](docs/roles.md)
-lists every role.
+and crops of the mods of [ADR-0016](docs/adr/0016-zero-setup-optional-mod-compatibility.md). Version 1.2.1 adds the
+Picker, dual-type role switching, farming area passes and full replanting, and 1.2.2 hardens wide-worker travel and
+tree-growth rescue. Version 2.0 adds shared pastures with teammate/contributor access and Access Lock
+([ADR-0021](docs/adr/0021-shared-pastures-and-team-access.md)), surface-aware spot resolution, voxel-ray sight and an
+idle zone tether ([ADR-0022](docs/adr/0022-surface-spots-voxel-sight-and-zone-tether.md)), variant/mastery/mate
+progression multipliers with Slacking Off, passive Work XP and Friendship
+([ADR-0023](docs/adr/0023-variant-mastery-mate-and-work-progression.md)), and the Dark-type Sentry, Cobblemon Campfire
+Pot stoking, the fold-out Pasture Shelf with a persistent 3D work-area wireframe, `IdleReason` diagnostics and optional
+Jade `15.10.6` world-HUD integration ([ADR-0024](docs/adr/0024-dark-sentry-pasture-shelf-and-jade.md)).
+[docs/roles.md](docs/roles.md) lists every role.
 
 Constraints:
 
@@ -65,37 +73,43 @@ src/main/kotlin/codes/honor/cobblemondynamics/
                          Charge Cell and the Experience Collector, the collector's menu type, the
                          creative tab, the entity type, attachments
   config/                server and client config specs
-  pasture/               pasture adapter, Work Mode attachment, Work Mode pasture index
-  engine/                scheduler, worker state machine, scanner, assigner
+  pasture/               pasture adapter, WorkModeData(enabled, locked, radius), PastureAccessPolicy,
+                         PastureOwnerRules, AreaWatchers, Work Mode pasture index
+  engine/                scheduler, worker state machine (including Slacking), scanner, assigner,
+                         SurfaceGrid, Reach, TravelTiming, ZoneTether, DualFairyRule, BreakingClaimGate,
+                         IdleReason
   claim/                 claim registry, claim keys, leash binding index
   role/                  role model, role JSON codec, role registry (reload listener), role file
                          conditions, the mixin gate of each role and target
   handler/               TargetHandler interface, handler registry
-    vanilla/             furnace family, brewing stand, enchanting table, budding blocks, cauldron,
-                         farmland moisture
+    vanilla/             furnace family and Cobblemon Campfire Pot, brewing stand, enchanting table,
+                         budding blocks, cauldron, farmland moisture
     capability/          FE push, fluid fill (NeoForge capabilities, and farmland for the Pump)
     item/                Telekinesis transfer, Magnet pickup (NeoForge item capability, plain containers)
     farming/             Cultivator, Harvester and Picker, crop facts and adapters, harvest plans (ADR-0015)
     cobblemon/           Healing Machine charge
+    sentry/              Sentry: pasture guard target, SentryRules and SentryWatch spawn suppression (ADR-0024)
     tree/                Lumberjack: tree search, canopy, shell, fell plan and run, replant (ADR-0017)
     water/               Freezer: freeze rules and pace (ADR-0019)
     xp/                  Soul Collector: orb rules, death spots (ADR-0018)
     create/              water wheels, Blaze Burner, hand crank, encased fan, windmill bearing
   xp/                    Experience Collector block, block entity, store, menu, XP fluids (ADR-0018)
-  ai/                    Brain bridge: activity, memory type, Cobblemon task types
-  fx/                    effect player, effect definitions, work focus entity
-  stamina/               Work Stamina math, store, display mirror
+  ai/                    Brain bridge: activity, memory type, Cobblemon task types, >32-block waypoints
+  fx/                    effect player, MasteryEffect, effect definitions, work focus entity
+  stamina/               Work Stamina math, store, StaminaView, WorkTraits, SlackMath, WorkProgression
   bed/                   bed blocks, bed block entity, tiers
   cell/                  Charge Cell block, block entity and FE rules
   heal/                  healer target selection, heal transaction
-  leash/                 Work Leash item, interaction handlers, pending selections
-  net/                   payload definitions and handlers
-  compat/                Cobbleworkers and Cobblebase shims, LandClaims.kt (the land claim gate),
-                         OptionalMods.kt and CompatLines.kt (the supported mods and their compat lines)
+  leash/                 Work Leash item, Binding (including owner and binder), interaction handlers,
+                         pending selections
+  net/                   payload definitions and handlers (version 4)
+  compat/                Cobbleworkers and Cobblebase shims, LandClaims.kt (stakeholder union),
+                         TeamAllies.kt (team-access gate), OptionalMods.kt and CompatLines.kt
     apothic/             ApothicCompat (loads the stats class of Apothic Enchanting at common setup)
-    ftbchunks/           FTB Chunks checks, FtbInteractRule (its right-click rule by UUID)
-    opac/                Open Parties and Claims checks
-    minecolonies/        MineColonies checks, ColonyRightClick (a colony's right-click rule)
+    ftbchunks/           FTB Chunks checks, FtbInteractRule, FtbTeamsCompat (FTB Teams allies)
+    opac/                Open Parties and Claims land-claim and party-ally checks
+    minecolonies/        MineColonies checks, ColonyRightClick, ColonyBreak
+    jade/                JadeCompat, DynamicsJadePlugin (@WailaPlugin), JadeTooltipRules (Jade 15.10.6)
     <modid>/             one package per supported mod of 1.2, named by its mod id: immersiveengineering,
                          mekanism, mekanismgenerators, railcraft, pneumaticcraft, botanypots, ironfurnaces,
                          cookingforblockheads, forbidden_arcanus, cobblemon_incubator, ars_nouveau,
@@ -103,7 +117,8 @@ src/main/kotlin/codes/honor/cobblemondynamics/
                          easymagic, enchantinginfuser, experiencelib, dynamictrees and ae2. Each holds a
                          register function, its handlers or hooks, and its pure rules (ADR-0020)
   command/               /cobblemondynamics operator commands
-  client/                payload handlers, pasture panel hooks, head bars, client state cache
+  client/                payload handlers, PastureShelf, PastureShelfLayout, PastureScreenHooks,
+                         WorkAreaOverlay, WorkerTooltipLines, panel/head bars, client state cache
 src/main/java/codes/honor/cobblemondynamics/
   MixinState.java        which mixins injected their handler call; outside the mixin package,
                          because Mixin refuses to load a class of that package
@@ -150,38 +165,40 @@ files live under `assets/cobblemon_dynamics/`.
 | Component | Package | Responsibility | Talks to |
 |---|---|---|---|
 | Content | `registry` | Registers the blocks, the items, the block entity types, the Charge Cell's data component, the work focus entity type and the attachments. Registers the creative tab `cobblemon_dynamics:main`, which lists every item of the mod, and no vanilla tab lists them. | NeoForge registries |
-| Pasture adapter | `pasture` | Reads tethered Cobblemon, the pasture's `ownerId` and the player-to-pasture link. Stores Work Mode as a NeoForge data attachment on Cobblemon's pasture block entity. Keeps an index of Work Mode pastures per level. Polls each loaded Work Mode pasture every 20 ticks, because Cobblemon fires no pasture events. | Cobblemon internals, work engine |
-| Work engine | `engine` | Owns the authoritative state of every worker. Schedules scans, runs assignment, runs each worker's state machine, applies work through handlers and drains or restores Work Stamina. Also runs each Quick Work order, which has one sent-out party Cobblemon and no scan. Runs on the server thread only. | All server components |
-| Claim registry | `claim` | Holds work claims, bed claims and heal claims: one exclusive claim per key, up to the cap of shared claims of logistics roles per key, and at most one active claim per worker, across all pastures and dimensions. Keys are a dimension plus a canonical block position, with the claim lane of a farming role, or an entity UUID. A crop holds one claim in each farming lane, so a Cultivator and a Harvester share it (ADR-0015). Holds the leash bindings as reservations, at most one per worker, and their persistent index. Only a binding of an exclusive role reserves its target. | Work engine, leash, heal, beds |
+| Pasture adapter | `pasture` | Reads tethered Cobblemon (resolving `entityId` first before AABB fallback, and owner/PC store from `tethering.pcId` and `tethering.playerId`), the pasture's `ownerId` and the exact-dimension player-to-pasture link. Stores `WorkModeData(enabled, locked, radius)` on Cobblemon's pasture block entity, evaluates `PastureAccessPolicy` across placers, teammates, contributors and operators, tracks `AreaWatchers`, and polls each loaded Work Mode pasture every 20 ticks. | Cobblemon internals, work engine |
+| Work engine | `engine` | Owns the authoritative state of every worker (including `Slacking` and `IdleReason`). Schedules scans, runs pre-claim `BreakingClaimGate` checks and dual-type Fairy auto-work (`DualFairyRule`), resolves surface spots (`SurfaceGrid`), voxel-ray sight (`LevelSpotGrid.clipSight`) and size/Alpha `Reach`, runs `ZoneTether`, applies trait multipliers (`WorkTraits`) and passive XP/Friendship (`WorkProgression`), and drains or restores Work Stamina. Runs on the server thread only. | All server components |
+| Claim registry | `claim` | Holds work claims, bed claims and heal claims: one exclusive claim per key, up to the cap of shared claims of logistics roles per key, and at most one active claim per worker, across all pastures and dimensions. Keys are a dimension plus a canonical block position, with the claim lane of a farming role, or an entity UUID. Holds the leash bindings as reservations, storing the Cobblemon's PC owner (`tethering.pcId` / `playerId`) in `LeashIndex.Ref.owner` alongside the binder. | Work engine, leash, heal, beds |
 | Role registry | `role` | Loads role JSON from data packs on server start and on `/reload`. Skips a file whose `neoforge:conditions` fail before it parses it, and logs one line that names the skipped files with their mods (CD-OPT-02, CD-OPT-04). Rejects invalid files with one log error per file. Turns off a role, or one target of a shared handler, whose mixin did not apply (`MixinGate`, CD-OPT-09). Matches a worker to roles by its types. Orders roles on one target by `priority`. | Work engine, handler registry |
 | Handler registry | `handler` | Maps a handler id to a `TargetHandler`. Create handlers register only when Create is loaded, and the handlers of a compat package only when its mod is loaded. | Role registry, work engine |
 | Target handlers | `handler.*` | One per machine family. Each one finds targets, canonicalizes them, checks demand, applies work and cleans up on release. The farming handlers read each crop through the first crop adapter that claims it: pure rules over the facts of the block (its classes, adapter tags and `age`), which a thin reader fills from the level. A harvest computes its loot and its cell changes as a pure plan, then applies it with `Level.setBlock` and `Block.popResourceFromFace`, with no sound. An auto-assigned farming worker releases its claim when its crop has no demand, so it goes crop to crop. The handlers of 1.2 keep the same split. The Lumberjack (`handler/tree`) searches a tree, its natural canopy and the shell of attached blocks as pure rules, plans the fell, and removes it over a few ticks with silent block updates. The Freezer (`handler/water`) claims one water cell and freezes the cells around its worker. The Soul Collector (`handler/xp`) moves orb XP into an Experience Collector. Each adapter of another mod keeps its mapping of the mod's machine as pure rules in its compat package. | Vanilla blocks, NeoForge capabilities, Create, the supported mods |
 | Experience Collector | `xp` | Registers the Experience Collector block, its block entity, its item with the data component `cobblemon_dynamics:stored_experience` and its menu. Stores up to `experienceCollector.capacity` XP. Gives all of it to a player through vanilla's container button packet. Exposes a drain-only fluid handler on its back and bottom faces, with the XP fluid that it picks after each tag load, and experiencelib's XP capability through `compat/experiencelib`. | Soul Collector, pipes, Applied Experienced |
-| Brain bridge | `ai` | Registers the `cobblemon_dynamics:work` activity, the `cobblemon_dynamics:work_order` memory and the task types. Ships the auto behaviour JSON. Moves, faces, holds, poses and approaches as the work order says. | Cobblemon Brain system |
-| Effects | `fx` | Sends Cobblemon animation and particle packets on each effect loop. Spawns and removes work focus entities. Runs the Floral Healing timeline when Cobblemon has it. Sends no sound: work is silent. | Cobblemon network, clients |
-| Work Stamina | `stamina` | Computes capacity, drain and recovery. Stores the value in the Cobblemon's `persistentData`. Mirrors a display value to a synced entity attachment. | Work engine, Cobblemon data |
+| Brain bridge | `ai` | Registers the `cobblemon_dynamics:work` activity, the `cobblemon_dynamics:work_order` memory and the task types. Ships the auto behaviour JSON. Moves (stepping intermediate waypoints beyond `32` blocks), clears residual idle `WALK_TARGET`s, anchors idle workers within `workArea + 2` (`ZoneTether`), faces, holds, poses and approaches as the work order says. | Cobblemon Brain system |
+| Effects | `fx` | Sends Cobblemon animation and particle packets on each effect loop, extracting silent Move Mastery visuals (`MasteryEffect`) with fallback to the role's configured `effect`. Spawns and removes work focus entities. Runs the Floral Healing timeline when Cobblemon has it. Sends no sound: work is silent. | Cobblemon network, clients |
+| Work Stamina | `stamina` | Computes capacity, drain and recovery, `WorkTraits` multipliers (`Shiny`, `Alpha`, `Majestic`, `Move Mastery`, `Mate`, `Rare`), Dark nocturnal half-drain, machine-capped `drain / M`, `SlackMath` roll odds, and `WorkProgression` XP/Friendship. Stores stamina in `persistentData` and syncs `StaminaView` (`percent`, `state`, `idleReason`, `traitMask`). | Work engine, Cobblemon data |
 | Beds | `bed` | Registers the Hay Bed, Wool Bed, Plush Bed and Starlit Bed blocks and their speed factors. Each bed has a block entity, so scans find beds in the chunk's block entity map and never iterate block positions for them. | Claim registry, work engine |
 | Charge Cell | `cell` | Registers the Charge Cell block, which stores 50,000 FE behind NeoForge's energy capability on all six faces. Each tick it splits its FE between the blocks around it that take FE, then levels each neighbouring cell that holds less, so FE never loops between cells. It gives a comparator signal by fill, and its item keeps its FE. | NeoForge capabilities, Generator |
 | Heal | `heal` | Picks the next ally for each healer and applies the heal as one transaction. | Claim registry, stamina |
 | Work Leash | `leash` | Handles the two-click binding, the three-click Telekinesis binding, the pending selection, the clear gesture and the flip gesture. Sends action-bar feedback. | Claim registry, handlers |
 | Network | `net` | Defines our payloads and validates every client payload on the server. | Client, engine |
-| Compat | `compat` | Sets and clears the Cobbleworkers rest flag. Gates the Cobblebase mixins. Holds the land claim gate, `LandClaims`, which asks each loaded claim mod one of two questions: may the online owner of a Quick Work order right-click a block, or may the placer of a Work Mode pasture use it, by UUID. A check that throws refuses, with one warning per asker, claim mod and cause. Only `compat/ftbchunks/`, `compat/opac/` and `compat/minecolonies/` name a class of a claim mod, and each loads only behind `ModList.isLoaded`. The same rule holds for each supported mod of 1.2: only `compat/<modid>/` and `mixin/compat/<modid>/` name its classes, and `CobblemonDynamics` calls its `register` only behind `ModList.isLoaded`. No object initializer or top-level property there reads another mod's class, because it would run in the mod's constructor, outside the engine's guard. Each `register` names its adapters to `CompatLines`, which logs one compat line per loaded mod with a compat package after each data load (CD-OPT-11). | Cobbleworkers data, Cobblebase, FTB Chunks, Open Parties and Claims, MineColonies, the supported mods |
+| Compat | `compat` | Sets and clears the Cobbleworkers rest flag. Gates the Cobblebase mixins. Holds `TeamAllies` (FTB Teams and OPAC teammate checks) and `LandClaims`, which checks Quick Work owners and the deduplicated pasture stakeholder union `{placer, pokemonOwner, binder}` across every loaded claim mod (`FTB Chunks`, `Open Parties and Claims`, `MineColonies`). Registers optional adapters and Jade `15.10.6` (`compat/jade/`) behind `ModList.isLoaded` and logs one compat line per loaded compat mod (CD-OPT-11). | Cobbleworkers data, Cobblebase, FTB Chunks/Teams, OPAC, MineColonies, Jade, the supported mods |
 | Commands | `command` | `/cobblemondynamics claims`, `/cobblemondynamics stamina` and `/cobblemondynamics unbind` for operators. `unbind <pos>` clears the bindings on a block through the leash resets, for a binding whose binder does not come back. | Claim registry, stamina, leash |
-| Client | `client` | Adds the Work Mode button to the pasture panel. Draws panel stamina bars and head bars. Outlines bound targets while the player holds the Work Leash. Answers the fan and windmill checks that Create runs on the client. | Cobblemon client GUI, payloads, Create client |
+| Client | `client` | Attaches the fold-out `PastureShelf` (`Work Mode`, `Work Radius`, `Show Work Area`, `Access Lock`) beside `PCGUI`, renders the persistent 3D `WorkAreaOverlay` wireframe, draws panel and head stamina bars with `IdleReason` and trait badges (`WorkerTooltipLines`), outlines bound targets, and answers Create's client fan and windmill checks. | Cobblemon client GUI, payloads, Create client |
 
 ## 4. Data model
 
 | State | Where it lives | Persistence | Sync to clients |
 |---|---|---|---|
-| Work Mode flag | Data attachment `cobblemon_dynamics:work_mode` on Cobblemon's `PokemonPastureBlockEntity`. Field: `enabled` (default `false`). Ownership comes from Cobblemon's `ownerId` only. | Saved in the block entity NBT under `neoforge:attachments`. Call `setChanged()` after a change. | Not through the block entity, because Cobblemon's pasture sends no update tag. The `pasture_panel_state` payload carries it. |
+| Work Mode settings | Data attachment `cobblemon_dynamics:work_mode` on Cobblemon's `PokemonPastureBlockEntity` (`WorkModeData`: `enabled` default `false`, `locked` default `false`, optional horizontal `radius` in `{4, 8, 12, 16}`; pre-2.0 NBT loads cleanly). Placer comes from Cobblemon's `ownerId`. | Saved in the block entity NBT under `neoforge:attachments`. Call `setChanged()` after a change. | Carried by `pasture_panel_state` and `area_bounds` payloads. |
 | Work Mode pasture index | Level attachment `cobblemon_dynamics:work_pastures` on each `ServerLevel`: the set of positions of pastures with Work Mode on. | Saved in the level's `neoforge_data_attachments` SavedData. | No |
-| Leash binding (per Cobblemon) | `Pokemon.persistentData`, compound `cobblemon_dynamics`, entry `binding`: role id, pasture position, target position and clicked face. A Telekinesis binding also holds the destination position and its clicked face. The dimension is the pasture's dimension. | Saved with the Cobblemon in the PC and the party. Call `onChange()` after a change. | No |
-| Leash binding index | Level attachment `cobblemon_dynamics:leash_index`: target position to the bindings on it, each with the bound Cobblemon's UUID, its owner, its pasture position, the role id and, for Telekinesis, the destination. For Telekinesis, the key is the source. A target holds one binding of an exclusive role and any bindings of logistics roles. Used to refuse a second binding of an exclusive role on the same target, to count the places of a container for a logistics bind, to reserve the target in the claim registry, and by the 10-tick reset check. | Saved with the level. | No |
+| Leash binding (per Cobblemon) | `Pokemon.persistentData`, compound `cobblemon_dynamics`, entry `binding` (`Binding`): role id, pasture position, target position, clicked face, `owner` (`tethering.pcId` / `playerId`) and `binder` UUID. A Telekinesis binding also holds the destination position and its clicked face. The dimension is the pasture's dimension. | Saved with the Cobblemon in the PC and the party. Call `onChange()` after a change. | No |
+| Leash binding index | Level attachment `cobblemon_dynamics:leash_index`: target position to the bindings on it, each with the bound Cobblemon's UUID, `Ref.owner` (`tethering.pcId` / `playerId`), `binder`, its pasture position, the role id and, for Telekinesis, the destination. Used for exclusive target reservation, container slot counting, authorized shared-pasture outlines, and the 10-tick reset check. | Saved with the level. | Outlines sent via `leash_overview` |
 | Work claims, bed claims, heal claims | `ClaimRegistry` in server memory. | Not saved. Scans rebuild them after a restart, so no claim goes stale. | No |
 | Waiting chat messages | `Feedback`'s queue in server memory: the message of each binding that clears while its binder is offline, up to the 10 newest per player. | Not saved. A server stop drops them. | As chat, at the player's next login. |
 | Leash selection and pending source | Data components on the Work Leash stack: `cobblemon_dynamics:leash_selection` (the selected Cobblemon's UUID and name) and `cobblemon_dynamics:pending_source` (for Telekinesis, the source's dimension and position, its clicked face and the click tick). The server binds only from its own copy of the stack. A pending source counts only in the level of its click, because in another level its position names a block that the player never clicked. A client in creative mode can write the stack, so the destination click checks the pending source before it reads the source block. A source outside the work area is refused with "Outside its pasture's work area", and a source in a chunk that is not loaded counts as absent. So the click never loads a chunk. | Saved with the stack. The pending source expires after 600 ticks (30 s), on a right-click on air, or on the first tick or click in another level. A click also removes a pending source that it finds outside the work area or in a chunk that is not loaded. | Yes, as item data |
-| Worker runtime state | `WorkerState` in the work engine, keyed by Cobblemon UUID: state, Tired flag, claim, work spot, timers, and two maps of targets with an end tick: the skips of the engine and the stalls of the handlers (section 5). | Not saved. | Through the stamina view below. |
-| Work Stamina | `Pokemon.persistentData`, compound `cobblemon_dynamics`, entry `stamina`: `percent` (0.0 to 1.0), `tired` (boolean), `last_game_time` (long, overworld game time). | Saved with the Cobblemon. The engine flushes it on each state change, every 600 ticks, on entity unload and on server stop. | Entity attachment `cobblemon_dynamics:stamina_view` (`percent` as 0 to 100, `state` as an enum ordinal), synced with NeoForge attachment sync. |
+| Worker runtime state | `WorkerSlot` / `Worker` in the work engine, keyed by Cobblemon UUID: status (including `SLACKING`), `IdleReason`, `WorkTraits`, Work XP and Friendship tick counters, Tired flag, claim, work spot, progressive retry counter, and skip/stall maps (section 5). | Not saved. | Through `StaminaView` and `pasture_panel_state`. |
+| Work Stamina | `Pokemon.persistentData`, compound `cobblemon_dynamics`, entry `stamina`: `percent` (0.0 to 1.0), `tired` (boolean), `last_game_time` (long, overworld game time). | Saved with the Cobblemon. The engine flushes it on each state change, every 600 ticks, on entity unload and on server stop. | Entity attachment `cobblemon_dynamics:stamina_view` (`percent` 0 to 100, `state` enum ordinal, `idleReason` enum ordinal, `traitMask` 5-bit mask), synced with NeoForge attachment sync. |
+| Area watchers | `AreaWatchers` in server memory: up to 16 watched Work Mode pastures per player, registered via `area_watch`. | Not saved. Cleared on disconnect or server stop. | Pushes `area_bounds` (`active = true` on radius changes, `active = false` on eviction, disable or removal). |
+| Sentry watches | `SentryWatch` in server memory: active `workArea` boxes renewed each Working tick by `SentryHandler` and removed in `onStop`. | Not saved. | No (server `FinalizeSpawnEvent` gate). |
 | Fan worker mark | Entity attachment `cobblemon_dynamics:fan_worker`: the position of the fan that this Cobblemon holds a work claim on, or none. | Not saved. The Fan Catalyst handler sets it when its worker claims a fan and removes it when the claim ends, so it lasts through Traveling, Standby and Working. | NeoForge attachment sync, so the client exempts the worker from the fan push. |
 | Cobbleworkers flag ownership | `Pokemon.persistentData`, compound `cobblemon_dynamics`, entry `set_cw_rest`. It marks a `cobbleworkers.resting` flag that this mod set. | Saved with the Cobblemon. | No |
 | Drive direction (wheels, hand cranks) | A Create `BlockEntityBehaviour` added through `BlockEntityBehaviourEvent` to the water wheel, large water wheel and hand crank block entities. Fields: `direction` (+1 or -1, default +1), `driven` (boolean). | Saved in the Create block entity NBT. | Create's block entity packets carry it, so the client recomputes the same wheel speed. |
@@ -212,8 +229,18 @@ Work Stamina rules, from [ADR-0008](docs/adr/0008-work-stamina-model.md):
 
 ## 5. Worker state machine
 
-States: Idle, Traveling, Working, Standby, ToBed, Sleeping, RestingInPlace and Healing. Tired is a
-flag, not a state. While it is set, the worker is in ToBed, Sleeping or RestingInPlace.
+States: Idle, Traveling, Working, Slacking, Standby, ToBed, Sleeping, RestingInPlace and Healing. Tired is a
+flag, not a state. While it is set, the worker is in ToBed, Sleeping or RestingInPlace. In 2.0, a pasture worker
+(never a Quick Worker) whose handler allows slacking (`handler.canSlack(ctx)`) rolls `SlackMath` every
+`progression.slackCheckTicks` Working ticks: on a hit, the engine calls `handler.onStop(ctx)`, retains the work claim
+and binding, pauses stamina drain while wandering inside `workArea` as `"Slacking Off..."` (`StateIcons.STANDBY`), and
+after `progression.slackDurationTicks` transitions back through `Traveling` to revalidate target demand and land claims.
+Unbound dual-type Fairy workers (`DualFairyRule`) take auto-assign roles of their non-Fairy type when no pasture ally
+qualifies for a heal, preempting back to `Healing` on the next scan when an ally needs one. `SurfaceGrid` resolves thin
+and partial-height floors (`supportTopY + 0.001`), `LevelSpotGrid.clipSight` ray-clips against actual block `VoxelShape`s,
+`Reach` adds size and Alpha reach bonuses, `ZoneTether` keeps idle/resting Work Mode workers inside `workArea + 2`,
+`TravelTiming` scales travel timeouts by movement speed and applies progressive `200 / 600 / 2,400`-tick retry waits, and
+each non-Working worker carries a synced `IdleReason`.
 
 ```mermaid
 stateDiagram-v2
@@ -489,12 +516,15 @@ server state that the handlers read needs no locks, and requests apply in the or
 
 | Payload id | Direction | Fields | When |
 |---|---|---|---|
-| `cobblemon_dynamics:work_mode_toggle` | client to server | `enabled` (the requested state) | The player presses the Work Mode button. The server resolves the pasture with `PastureLinkManager.getLinkByPlayer(player)`. |
+| `cobblemon_dynamics:work_mode_toggle` | client to server | `enabled` (the requested state) | The player presses the Work Mode control. Validated against `PastureAccessPolicy`, exact `link.dimension`, `<= 10.0` blocks and cooldown. |
+| `cobblemon_dynamics:pasture_settings` | client to server | `locked` (optional boolean), `radius` (optional `{4, 8, 12, 16}` `<= maxHorizontalRadius`) | The player changes Access Lock or Work Radius in the Pasture Shelf. |
 | `cobblemon_dynamics:pasture_panel_open` | client to server | none | The pasture panel opens. |
 | `cobblemon_dynamics:pasture_panel_close` | client to server | none | The pasture panel closes. |
-| `cobblemon_dynamics:pasture_panel_state` | server to client | `workMode`, `canToggle`, entries of (`pokemonId`, `percent`, `state`) | On open, after a toggle, and every 20 ticks while the panel is open. |
+| `cobblemon_dynamics:pasture_panel_state` | server to client | `workMode`, `locked`, `radius`, `maxRadius`, `canToggle`, `canAdjustRadius`, `canLock`, entries of (`pokemonId`, `percent`, `state`, `idleReason`, `traitMask`) | On open, after a toggle or settings update, and every 20 ticks while the panel is open. |
 | `cobblemon_dynamics:leash_overview_request` | client to server | none | The player takes the Work Leash in the main hand, and every 20 ticks while it stays there. |
-| `cobblemon_dynamics:leash_overview` | server to client | entries of (`entityId`, `targetPos`) | Reply to the request. The client outlines these targets. |
+| `cobblemon_dynamics:leash_overview` | server to client | entries of (`entityId`, `targetPos`) | Reply to the request (own bindings plus authorized shared pastures). The client outlines these targets. |
+| `cobblemon_dynamics:area_watch` | client to server | `pos`, `watching` | The player toggles Show Work Area in the Pasture Shelf. |
+| `cobblemon_dynamics:area_bounds` | server to client | `pos`, `active`, bounds (`minX..maxZ`) | Pushes live `workArea` wireframe bounds across `PCGUI` close, and `active = false` on disable, removal or 17th-watch eviction. |
 
 The rate limits are per player and in server memory. The server forgets a player's times at logout, and all of
 them when it stops:
@@ -534,18 +564,19 @@ references. This section lists what the code uses.
 ### Cobblemon 1.8.4
 
 - **Pasture reads** (package `pasture`): `PokemonPastureBlockEntity.tetheredPokemon`,
-  `Tethering.getPokemon()`, `Tethering.pasturePos`, `Tethering.box`, `Tethering.playerId`, and the block
-  entity's `ownerId`. On the entity side: `PokemonEntity.tethering`. From a player:
-  `PastureLinkManager.getLinkByPlayer(player)`. The link holds the dimension type of the pasture's level,
-  which `PastureBlock.useWithoutItem` records, and `getLinkByPlayer` drops it when the player's level has
-  another dimension type or the player is 10 blocks or more from the pasture's center. Vanilla's three
-  dimensions have three dimension types, so a dimension change drops the link. Two levels of one dimension
-  type keep it, but our toggle looks up the pasture in the player's own level, so it never reaches a pasture
-  of another level.
-- **Work Mode owner.** Cobblemon records the placer in `ownerId` but never enforces it. Our toggle
-  accepts the recorded placer and operators (permission level 2 or higher). A pasture with no
-  recorded placer accepts toggles from operators only. A player can break and place such a pasture
-  again to become its placer. The WMD and SEC rows of the spec sheet set this rule.
+  `Tethering.getPokemon()`, `Tethering.pasturePos`, `Tethering.box`, `Tethering.pcId`, `Tethering.playerId`,
+  `Tethering.entityId` (resolved first via `level.getEntity(entityId)` before falling back to the roam AABB), and the
+  block entity's `ownerId`. From a player: `PastureLinkManager.getLinkByPlayerId(player.uuid)`, matching the exact
+  `link.dimension` in `player.server.allLevels` within `10.0` blocks (`<= 10.0`).
+- **Pasture access (`PastureAccessPolicy`).** While `locked` is `false` (default), Work Mode toggles, Pasture Shelf
+  radius steps, Work Leash selection/binding/clear and direction/fan flips accept the placer, operators, FTB Teams or
+  Open Parties and Claims teammates of the placer, and any player with a Cobblemon currently tethered to that pasture.
+  While `locked` is `true`, only the placer, teammates and operators control the pasture, while visitors may still
+  sneak-unbind their own tethered Cobblemon. Only the placer, teammates or operators may change `Access Lock`.
+- **Campfire Pot and progression.** `FurnaceHandler` (`cobblemon_dynamics:furnace`) also matches Cobblemon's Campfire Pot
+  (`CampfireBlock` / `CampfireBlockEntity`), advancing `COOKING_PROGRESS_INDEX` through `getDataAccess()` while the lid is
+  closed and a recipe can cook, with zero server Cobblemon mixins. `WorkProgression` grants passive Cobblemon XP via
+  `SidemodExperienceSource("cobblemon_dynamics")` (`0` EVs) and passive Friendship during `Working`.
 - **Roam limit.** Cobblemon keeps pastured Cobblemon inside ±`pastureMaxWanderDistance` (default 32)
   blocks. A Cobblemon outside that box is teleported back or recalled. Both work area values are
   clamped to that value.
@@ -771,12 +802,13 @@ with the gate. A check asks about the canonical block of a target, as a right-cl
   The pasture check asks `hasPermission(getRank(UUID), Action)`, with no bypass and no free blocks of the colony.
 - **Silent.** The pasture checks call no check that messages a player or counts an attempt, and they post no event
   (CD-LND-10).
-- **The break question (1.1).** A harvest that breaks a block also asks each claim mod whether the player may break that
-  block (CD-HRV-16 to CD-HRV-21). FTB Chunks answers through `Protection.EDIT_BLOCK`, or for a pasture through
-  `FtbInteractRule` with the edit whitelist and the team's `BLOCK_EDIT_MODE`. Open Parties and Claims answers through
-  `onBlockInteraction` with `breaking` true, or for a pasture through full access. MineColonies answers through
-  `BREAK_BLOCKS`, by `hasPermission(Player, Action)` or by the placer's rank, and `ColonyBreak` holds the rule. A question
-  that throws refuses with one warning per cause.
+- **The break question (1.1) and stakeholder union (2.0).** Pasture use and break checks evaluate the deduplicated
+  stakeholder union `{placer, pokemonOwner, binder}` and allow the action when at least one non-null stakeholder passes
+  every loaded claim mod (CD-TEAM-07), while breaking roles (`Harvester`, `Lumberjack`, `Freezer`) also preflight
+  `ownerMayBreak` before taking a claim (CD-TEAM-08). FTB Chunks answers break checks through `Protection.EDIT_BLOCK` or
+  `FtbInteractRule` with the edit whitelist and `BLOCK_EDIT_MODE`, Open Parties and Claims through `onBlockInteraction`
+  (`breaking = true`) or full access, and MineColonies through `BREAK_BLOCKS` (`ColonyBreak`). `TeamAllies` queries
+  `FTBTeamsAPI` and `OpenPACServerAPI` behind `ModList.isLoaded`, returning `false` with one warning on error.
 
 ### NeoForge 21.1 and vanilla 1.21.1
 
@@ -877,15 +909,24 @@ lists the tested versions. The mechanisms that every adapter shares:
 - **Compat lines.** Each `register` names its adapters to `CompatLines` with the block ids and the mixins that
   each needs. A mod that tags and data maps alone support has no compat package and no compat line.
 
+### Jade 15.10.6
+
+- **Optional Waila plugin** (`compat/jade/DynamicsJadePlugin`, registered via `JadeCompat` only when `jade` is loaded):
+  appends localized tooltip lines on `PokemonEntity` workers (role, state including `"Slacking Off..."`, Work Stamina,
+  `IdleReason` when not `NONE`, active traits and combined multiplier), worked machines (`WorkEngine.workedAt`) and
+  Dynamics beds (`WorkEngine.sleeperAt` and tier recovery factor). `'snownee/jade/'` is isolated to `compat/jade/` and
+  checked by `verifyJar` and `CompatImportsTest`.
+
 ## 9. Configuration
 
 Server config `config/cobblemon_dynamics-server.toml`. NeoForge 21.1 writes server configs to the
 instance's `config/` folder, and a copy in a world's `serverconfig/` folder overrides it for that world.
-The CFG rows in the spec sheet are normative.
+The CFG and PRG rows in the spec sheet are normative.
 
 | Key | Default | Range |
 |---|---|---|
-| `workArea.horizontalRadius` | 8 | 2 to 32, and never above Cobblemon's `pastureMaxWanderDistance` |
+| `workArea.horizontalRadius` | 8 | 2 to 32, and never above `workArea.maxHorizontalRadius` or Cobblemon's `pastureMaxWanderDistance` |
+| `workArea.maxHorizontalRadius` | 16 | 4 to 32, and never above Cobblemon's `pastureMaxWanderDistance` |
 | `workArea.verticalRadius` | 6 | 2 to 32, and never above Cobblemon's `pastureMaxWanderDistance` |
 | `engine.scanIntervalTicks` | 40 | 20 to 1,200 |
 | `engine.maxBlockChecksPerTick` | 512 | 64 to 4,096 |
@@ -895,6 +936,7 @@ The CFG rows in the spec sheet are normative.
 | `engine.effectBroadcastRadius` | 64 | 16 to 128 |
 | `workMode.toggleCooldownTicks` | 10 | 0 to 200 |
 | `leash.pendingSelectionTicks` | 600 | 100 to 6,000 |
+| `logistics.maxWorkersPerContainer` | 5 | 1 to 16 |
 | `quickWork.enabled` | `true` | boolean |
 | `quickWork.targetRange` | 16 | 2 to 24, and the trace never reaches past `quickWork.leashRange` |
 | `quickWork.leashRange` | 16 | 2 to 24 |
@@ -909,6 +951,16 @@ The CFG rows in the spec sheet are normative.
 | `compat.cobbleworkers` | `true` | boolean |
 | `compat.cobblebase` | `true` | boolean |
 | `experienceCollector.capacity` | 100,000 | 1,000 to 1,000,000 |
+| `progression.shinyMultiplier` | 1.15 | 1.0 to 5.0 |
+| `progression.alphaMultiplier` | 1.25 | 1.0 to 5.0 |
+| `progression.majesticMultiplier` | 1.35 | 1.0 to 5.0 |
+| `progression.moveMasteryMultiplier` | 1.20 | 1.0 to 5.0 |
+| `progression.mateMultiplier` | 1.15 | 1.0 to 5.0 |
+| `progression.workXpEnabled` | `true` | boolean |
+| `progression.friendshipEnabled` | `true` | boolean |
+| `progression.baseSlackChance` | 0.12 | 0.0 to 1.0 |
+| `progression.slackCheckTicks` | 1,200 | 100 to 72,000 |
+| `progression.slackDurationTicks` | 300 | 20 to 6,000 |
 
 Client config `config/cobblemon_dynamics-client.toml`:
 
@@ -956,8 +1008,10 @@ Example role file `data/cobblemon_dynamics/cobblemon_dynamics/roles/generator.js
 The optional key `quick_work` (default `false`) lets a role whose `auto_assign` is false take Quick Work orders, if its
 handler names one target. Such an order starts with no demand and has no Standby end, and a Fairy-type gets an order only for
 such a role (CD-QWK-36, Amendment 2 of [ADR-0013](docs/adr/0013-quick-work-for-party-pokemon.md)). `muse.json` sets it.
-Since 1.2, `quick_work: false` also keeps a role whose `auto_assign` is true out of Quick Work, as `freezer.json`
-does. A file without the key follows its `auto_assign` flag ([ADR-0019](docs/adr/0019-freezer-area-job.md)).
+Since 1.2, `quick_work: false` also keeps a role whose `auto_assign` is true out of Quick Work, as `freezer.json`,
+`picker.json` and `sentry.json` do, while `leash: false` keeps `picker.json` and `sentry.json` off the Work Leash, and the
+optional `mastery_moves` list names status or special moves that grant Move Mastery (`CD-PRG-05`). A file without
+`quick_work` follows its `auto_assign` flag ([ADR-0019](docs/adr/0019-freezer-area-job.md)).
 
 A role file of another mod also holds the condition `neoforge:mod_loaded` of that mod, as
 `stoker_ironfurnaces.json` does. A server without the mod skips the file before it parses it, so the file counts
@@ -1033,6 +1087,7 @@ Other role parameters, as fragments of their role files:
 | BlockUI | `com.ldtteam:blockui:1.0.212-1.21.1-snapshot`, `transitive = false` | `https://ldtteam.jfrog.io/ldtteam/modding/` | compileOnly, claim run |
 | Domum Ornamentum | `com.ldtteam:domum-ornamentum:1.0.237-snapshot:main`, `transitive = false` | `https://ldtteam.jfrog.io/ldtteam/modding/` | claim run |
 | Apothic Enchanting | `dev.shadowsoffire:ApothicEnchanting:1.21.1-1.6.4`, `transitive = false` | `https://maven.shadowsoffire.dev/releases` | compileOnly, testRuntimeOnly |
+| Jade | `maven.modrinth:jade:eYz2YBGT` (`15.10.6`), `transitive = false` | `https://api.modrinth.com/maven` | compileOnly (`compat/jade/`) |
 
 Create build 280 is the only 6.0.10 build whose manifest `Git-Hash` equals the release tag. Cobblemon's
 POM lists no dependencies, so KotlinForForge must be declared. If Ponder fails to resolve, add Fuzss's
@@ -1090,6 +1145,9 @@ Rules:
 | 3, public | M9 | Land claims for Work Mode pastures, MineColonies, the release of 1.0.0, and addition to the operator's pack |
 | 1.1 | M10 | The Cultivator, the Harvester and the crops of other mods ([1.1 plan](docs/plans/2026-11-12-v1.1-farming.md)) |
 | 1.2 | M11 | The Lumberjack, the Experience Collector and the Soul Collector, the Freezer, the Heater, the machines and crops of other mods, and seven fixes ([1.2 plan](docs/plans/2026-11-15-v1.2-new-roles-and-compat.md)) |
+| 1.2.1 | M12 | Picker, dual-type role switching, farming area passes and full replanting ([1.2.1 plan](docs/plans/2026-11-18-v1.2.1-replant-area-dual-type.md)) |
+| 1.2.2 | M13 | Wide-worker travel and tree-rescue hardening ([1.2.2 hardening plan](docs/plans/2026-11-22-v1.2.2-hardening.md)) |
+| 2.0 | M14 | Shared pastures and Access Lock, surface spots and zone tether, variant/mastery/mate progression, Slacking Off, Work XP/Friendship, Dark Sentry, Campfire Pot, Pasture Shelf and Jade ([2.0 plan](docs/plans/2026-11-28-v2.0-plan.md)) |
 
 ## 13. Test architecture
 

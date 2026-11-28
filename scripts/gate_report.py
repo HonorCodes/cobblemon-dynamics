@@ -9,12 +9,14 @@ areas, CD-BAL-08, CD-BAL-09 and CD-REL-16), and every earlier row, which CD-REL-
 every row as well: the rows of 1.2, and every earlier row, which CD-REL-17 needs to still pass beside the test pack's case
 mods. The 1.2.1 gate holds every row too: the rows of 1.2.1, and every earlier row, which CD-REL-18 needs to still pass beside
 the test pack's cases smoke, crops and mods. The 1.2.2 gate holds every row too: the rows of 1.2.2, and every earlier row,
-which CD-REL-19 needs to pass with every GameTest run, every test pack command and the art checks. The script reads the spec sheet, the JUnit XML reports of `./gradlew build`, the
+which CD-REL-19 needs to pass with every GameTest run, every test pack command and the art checks. The 2.0 gate holds every
+row too: the rows of 2.0, and every earlier row, which CD-REL-20 needs to pass with every GameTest run, every test pack
+command and the art checks. The script reads the spec sheet, the JUnit XML reports of `./gradlew build`, the
 GameTest sources with the log of each GameTest run of the gate, the deferred lists of the gate's plans, the manual
-checklist, the test pack's README and the output of each test pack command of the gate. The 1.2, 1.2.1 and 1.2.2 gates also
-read the lists of the GameTests that the 1.2 and 1.2.1 plans deferred by the approver's test rulings. The 1.2.1 gate runs only
+checklist, the test pack's README and the output of each test pack command of the gate. The 1.2, 1.2.1, 1.2.2 and 2.0 gates
+also read the lists of the GameTests that the 1.2, 1.2.1 and 2.0 plans deferred by the approver's test rulings. The 1.2.1 gate runs only
 the full run, the perf run and the test pack commands smoke, crops and mods, and marks the tests of the other checks
-`left out`. The Phase 2, 1.2, 1.2.1 and 1.2.2 gates read the output of `py scripts/art.py check`, and each gate after
+`left out`. The Phase 2, 1.2, 1.2.1, 1.2.2 and 2.0 gates read the output of `py scripts/art.py check`, and each gate after
 Phase 1 reads the record of each earlier gate: the play-test note of its report, or, for a gate that records no note, the
 commit of its generated blocks with no row that lacks a passing test. The script rewrites only the generated blocks of the gate's report,
 docs/testing/phase-N-gate.md or docs/testing/vN-gate.md, and keeps the text around them.
@@ -25,6 +27,7 @@ Usage: py scripts/gate_report.py [--phase 1] --gradle-log FILE --testpack-log FI
        py scripts/gate_report.py --phase 1.2 --gradle-log FILE --testpack-log FILE [...] --art-log FILE [--allow-dirty]
        py scripts/gate_report.py --phase 1.2.1 --gradle-log FILE --testpack-log FILE [...] --art-log FILE [--allow-dirty]
        py scripts/gate_report.py --phase 1.2.2 --gradle-log FILE --testpack-log FILE [...] --art-log FILE [--allow-dirty]
+       py scripts/gate_report.py --phase 2.0 --gradle-log FILE --testpack-log FILE [...] --art-log FILE [--allow-dirty]
        py scripts/gate_report.py --self-check
 Exit code 0 when every automated row has a passing test, 1 when a row has not or an input disagrees with another, and 2
 when an input is missing or unreadable.
@@ -59,6 +62,8 @@ V12_PLAN = ROOT / "docs/plans/2026-11-15-v1.2-new-roles-and-compat.md"
 V121_REPORT = ROOT / "docs/testing/v1.2.1-gate.md"
 V121_PLAN = ROOT / "docs/plans/2026-11-18-v1.2.1-replant-area-dual-type.md"
 V122_REPORT = ROOT / "docs/testing/v1.2.2-gate.md"
+V20_PLAN = ROOT / "docs/plans/2026-11-28-v2.0-plan.md"
+V20_REPORT = ROOT / "docs/testing/v2.0-gate.md"
 # The task of each plan whose end-of-phase pass wrote the tests of its deferred list.
 DEFERRED_TASKS = {M5_PLAN: "M5 Task 9", M8_PLAN: "M8 Task 7"}
 CHECKLIST = ROOT / "docs/testing/manual-checklist.md"
@@ -233,6 +238,17 @@ PHASES = {
                                  "CD-REL-17": V12_REPORT, "CD-REL-18": V121_REPORT},
                    ART_REVIEW, ruled_plans=(V12_PLAN, V121_PLAN), record_pack=tuple(PACK_ORDER), client=False,
                    note=False),
+    # CD-REL-20 (R97): every row passes on the release commit across build, all seven GameTest runs, all seven test pack
+    # commands and the art checks. The v2.0.0 tag and its jar (the 2.0 parts of CD-REL-04 and CD-REL-05) and the next pack
+    # release (CD-REL-15) come after the gate, by Task 6 of the 2.0 plan. CD-REL-19 completes with the generated blocks of
+    # the 1.2.2 report, which records no play-test note. The COHO players test 2.0.0 after the deploy (R93), so the gate
+    # records no play-test note and runs no play-test client.
+    "2.0": Phase("2.0", V20_REPORT, lambda row, area: True, (M5_PLAN, M8_PLAN),
+                 {"CD-REL-04": "the v2.0.0 tag", "CD-REL-05": "the v2.0.0 tag", "CD-REL-15": "the next pack release"},
+                 "CD-REL-20", {"CD-REL-13": PHASE_1_REPORT, "CD-REL-14": PHASE_3_REPORT, "CD-REL-16": V11_REPORT,
+                               "CD-REL-17": V12_REPORT, "CD-REL-18": V121_REPORT, "CD-REL-19": V122_REPORT},
+                 ART_REVIEW, ruled_plans=(V12_PLAN, V121_PLAN, V20_PLAN), record_pack=tuple(PACK_ORDER), client=False,
+                 note=False),
 }
 
 ROW = re.compile(r"^\| (CD-([A-Z]+)-\d{2}) \|")
@@ -1283,7 +1299,8 @@ def render_rows(gate: Gate) -> str:
              "task that deferred it:"), ""]
     out += group_lines(gate, gate.deferred_groups)
     if phase.ruled_plans:
-        plans = " and ".join(f"`{rel(plan)}`" for plan in phase.ruled_plans)
+        plan_names = [f"`{rel(plan)}`" for plan in phase.ruled_plans]
+        plans = f"{', '.join(plan_names[:-1])} and {plan_names[-1]}" if len(plan_names) > 1 else plan_names[0]
         out += ["", "### GameTests deferred by the rulings", "",
                 (f"{plans} deferred the GameTest of each row below by the approver's test rulings, which the section \"The "
                  "rulings\" quotes. The table above names the tests that hold each row instead. This list gives the result "
@@ -1405,6 +1422,17 @@ def self_check() -> int:
     assert v122.earlier == {"CD-REL-13": PHASE_1_REPORT, "CD-REL-14": PHASE_3_REPORT, "CD-REL-16": V11_REPORT,
                             "CD-REL-17": V12_REPORT, "CD-REL-18": V121_REPORT}, v122.earlier
     assert v122.deferred_plans == (M5_PLAN, M8_PLAN) and v122.ruled_plans == (V12_PLAN, V121_PLAN) and v122.art_review == ART_REVIEW
+    v20 = PHASES["2.0"]
+    assert v20.holds("CD-TEAM-01", "TEAM") and v20.holds("CD-SHF-10", "SHF"), "the 2.0 gate holds every row"
+    assert v20.record == "CD-REL-20" and v20.checks_art and not v20.client and not v20.note, v20
+    assert v20.record_pack == ("smoke", "deps", "compat", "reload", "restart", "crops", "mods"), v20.record_pack
+    assert v20.gate_runs == RUNS and len(RUNS) == 7 and not v20.leaves_out, v20.gate_runs
+    assert v20.gate_pack(set(PACK_ORDER)) == set(v20.record_pack), "the 2.0 gate runs every test pack command"
+    assert v20.later == {"CD-REL-04": "the v2.0.0 tag", "CD-REL-05": "the v2.0.0 tag", "CD-REL-15": "the next pack release"}
+    assert v20.earlier == {"CD-REL-13": PHASE_1_REPORT, "CD-REL-14": PHASE_3_REPORT, "CD-REL-16": V11_REPORT,
+                           "CD-REL-17": V12_REPORT, "CD-REL-18": V121_REPORT, "CD-REL-19": V122_REPORT}, v20.earlier
+    assert v20.deferred_plans == (M5_PLAN, M8_PLAN) and v20.ruled_plans == (V12_PLAN, V121_PLAN, V20_PLAN), v20.ruled_plans
+    assert v20.art_review == ART_REVIEW
     demo = SpecRow("CD-UI-01", frozenset({"Demo"}))
     assert evaluate(demo, set(), checks[1:], {}, first) == ("play-test", [])
     unit = Ref("unit", "UiTest", "CD-UI-01 a button")
@@ -1615,7 +1643,8 @@ def self_check() -> int:
     assert arguments().parse_args(["--phase", "1.2", "--art-log", "art.txt"]).phase == "1.2"
     assert arguments().parse_args(["--phase", "1.2.1", "--art-log", "art.txt"]).phase == "1.2.1"
     assert arguments().parse_args(["--phase", "1.2.2", "--art-log", "art.txt"]).phase == "1.2.2"
-    assert sorted(PHASES) == ["1", "1.1", "1.2", "1.2.1", "1.2.2", "2"], sorted(PHASES)
+    assert arguments().parse_args(["--phase", "2.0", "--art-log", "art.txt"]).phase == "2.0"
+    assert sorted(PHASES) == ["1", "1.1", "1.2", "1.2.1", "1.2.2", "2", "2.0"], sorted(PHASES)
     print("self-check passed")
     return 0
 
@@ -1643,13 +1672,13 @@ def sample_gate(phase: Phase, evaluated: dict[str, tuple[str, list, list[Check]]
 def arguments() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--phase", choices=sorted(PHASES), default="1",
-                        help="the gate whose report the script writes: 1, 2, 1.1, 1.2, 1.2.1 or 1.2.2 (default 1)")
+                        help="the gate whose report the script writes: 1, 2, 1.1, 1.2, 1.2.1, 1.2.2 or 2.0 (default 1)")
     parser.add_argument("--gradle-log", action="append", default=[], type=pathlib.Path,
                         help="the console output of ./gradlew build and the GameTest runs, with --console=plain")
     parser.add_argument("--testpack-log", action="append", default=[], type=pathlib.Path,
                         help="the output of one test pack command, such as smoke or mods; give one for each command")
     parser.add_argument("--art-log", type=pathlib.Path,
-                        help=f"the output of {ART_COMMAND}, for the Phase 2, 1.2, 1.2.1 and 1.2.2 gates")
+                        help=f"the output of {ART_COMMAND}, for the Phase 2, 1.2, 1.2.1, 1.2.2 and 2.0 gates")
     parser.add_argument("--allow-dirty", action="store_true",
                         help="write the report although tracked files differ from the commit")
     parser.add_argument("--self-check", action="store_true", help="check the parsers on built-in samples")

@@ -79,6 +79,14 @@ object LumberjackHandler : TargetHandler {
     /** CD-LUM-03: the search runs once from the clicked cell. */
     override fun canonical(level: ServerLevel, pos: BlockPos): BlockPos = TreeRules.canonical(TreeFactsReader(level)::facts, pos, maxLogs())
 
+    override fun isPartOfTarget(level: ServerLevel, canonical: BlockPos, pos: BlockPos): Boolean {
+        if (pos == canonical) return true
+        val base = TreeFactsReader.stateOf(level, canonical)?.let(TreeFactsReader::factsOf) ?: return false
+        if (!base.logTarget) return false
+        val cell = TreeFactsReader.stateOf(level, pos)?.let(TreeFactsReader::factsOf) ?: return false
+        return TreeRules.isPartOfTarget(base, cell)
+    }
+
     /** CD-LSH-33: a log over a log of its kind is no base cell, which needs no search. */
     override fun resolvesToItself(level: ServerLevel, pos: BlockPos): Boolean =
         TreeRules.resolvesToItself(TreeFactsReader(level)::facts, pos, maxLogs())
