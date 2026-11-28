@@ -1,6 +1,6 @@
 # Cobblemon Dynamics architecture
 
-Status: approved for version 1.0 on 2026-11-09, and kept in step with the code through version 2.0.0.
+Status: approved for version 1.0 on 2026-11-09, and kept in step with the code through version 2.1.0.
 
 The [spec sheet](docs/plans/2026-11-09-v1-spec-sheet.md) holds the testable requirements. This
 document explains how the parts fit together. The [ADRs](docs/adr/) record why each major choice
