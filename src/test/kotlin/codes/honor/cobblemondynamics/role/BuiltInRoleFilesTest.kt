@@ -885,7 +885,7 @@ class BuiltInRoleFilesTest {
         assertTrue(role.leash)
         assertNull(role.quickWork)
         assertEquals(
-            setOf("cobblemon_dynamics:cultivator", "cobblemon_dynamics:pot_cultivator"),
+            setOf("cobblemon_dynamics:cultivator", "cobblemon_dynamics:cultivator_botanypots"),
             role.defersTo.map {
                 it.toString()
             }.toSet(),

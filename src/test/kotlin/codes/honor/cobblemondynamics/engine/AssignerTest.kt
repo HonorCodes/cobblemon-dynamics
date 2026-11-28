@@ -218,7 +218,7 @@ class AssignerTest {
     private val cultivator = role("cultivator", setOf("ground"), handler = "cobblemon_dynamics:cultivator")
     private val potCultivator = role("cultivator_botanypots", setOf("ground"), handler = "cobblemon_dynamics:pot_cultivator")
     private val archaeologist = role("archaeologist", setOf("ground"), handler = "cobblemon_dynamics:archaeology").copy(
-        defersTo = setOf(id("cultivator"), id("pot_cultivator")),
+        defersTo = setOf(id("cultivator"), id("cultivator_botanypots")),
     )
     private fun ground() = WorkerView(UUID.randomUUID(), Vec3(0.5, 64.0, 0.5), setOf("ground"), false, false) { false }
     private fun site(x: Int, ready: Boolean = true) =
@@ -252,7 +252,7 @@ class AssignerTest {
         assertEquals(archaeologist, Assigner.pickForIdle(skipping, listOf(near, growing)) { true }?.second)
     }
 
-    /** `defers_to` names the Botany Pots Cultivator by its handler id, `pot_cultivator`, as ADR 0025 and CD-ARC-03 write it. */
+    /** `defers_to` names the Botany Pots Cultivator by its role id, `cultivator_botanypots`, as ADR 0025 and CD-ARC-03 write it. */
     @Test
     fun `CD-ARC-04 a growing crop in a Botany Pot also holds the worker back from a site`() {
         val pot = crop(6, growing = true, roles = listOf(potCultivator), lane = "pot_cultivator")

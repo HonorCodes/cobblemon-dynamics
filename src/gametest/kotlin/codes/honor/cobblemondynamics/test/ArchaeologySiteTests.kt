@@ -74,12 +74,12 @@ class ArchaeologySiteTests {
     private fun drops(helper: GameTestHelper, rel: BlockPos = siteRel): List<ItemEntity> =
         helper.level.getEntitiesOfClass(ItemEntity::class.java, AABB(helper.absolutePos(rel)).inflate(3.0))
 
-    /** A Work Mode pasture at the center of a 15 x 15 floor with one tethered [spec]. */
+    /** A Work Mode pasture at the center of a 15 x 15 floor with one tethered [spec] at Friendship 0 (CD-PRG-17). */
     private fun worker(helper: GameTestHelper, spec: String = "diglett level=100"): PokemonEntity {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        return TestKit.tether(helper, pasture, owner, spec)
+        return TestKit.tether(helper, pasture, owner, spec).also { it.pokemon.setFriendship(0, true) }
     }
 
     /**

@@ -1090,7 +1090,7 @@ The Archaeologist breaks no block, so it asks the land claim checks of a role th
 [Land claims](#land-claims).
 
 **Role file parameters:** `dig_ticks` (60). The role file sets `"defers_to": ["cobblemon_dynamics:cultivator",
-"cobblemon_dynamics:pot_cultivator"]`.
+"cobblemon_dynamics:cultivator_botanypots"]`.
 
 ### Freezer
 
