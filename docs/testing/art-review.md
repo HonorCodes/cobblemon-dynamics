@@ -10,8 +10,8 @@ SHA-256. The release workflow runs it for every public tag (CD-ART-12).
 
 | Asset | Source | SHA-256 | Verdict | Date | Note |
 | --- | --- | --- | --- | --- | --- |
-| models/block/archaeological_site | `art/models/block/archaeological_site.json` | `9057ce0389c916375435114f34074ed42ca02b92313963e8d90c319ec57d8d3f` | pending |  |  |
-| models/block/archaeological_site_excavated | `art/models/block/archaeological_site_excavated.json` | `b7587692d0e2f5b55444d3d76fcc9247652e45e0f067f08a76dd39c62fb59ade` | pending |  |  |
+| models/block/archaeological_site | `art/models/block/archaeological_site.json` | `9057ce0389c916375435114f34074ed42ca02b92313963e8d90c319ec57d8d3f` | approved | 2026-11-28 | The approver: "art approved". |
+| models/block/archaeological_site_excavated | `art/models/block/archaeological_site_excavated.json` | `b7587692d0e2f5b55444d3d76fcc9247652e45e0f067f08a76dd39c62fb59ade` | approved | 2026-11-28 | The approver: "art approved". |
 | models/block/charge_cell | `art/models/block/charge_cell.json` | `0cf5c2f9bf8f19d44511326af8aa044f44f51fd8f6f4e870d3da6e58d1f2ef1c` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | models/block/experience_collector | `art/models/block/experience_collector.json` | `e240f495903697313e1ae5db2198fc0e4504b1d177d9f18c25b88350eebfefdc` | approved | 2026-11-17 | The approver: "approved". |
 | models/block/hay_bed | `art/models/block/hay_bed.json` | `c92e7e1623ecb89889ebe853eccd097ef5a5c320044f32b9c0cef3d28292cca7` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
@@ -19,7 +19,7 @@ SHA-256. The release workflow runs it for every public tag (CD-ART-12).
 | models/block/starlit_bed | `art/models/block/starlit_bed.json` | `ff3e5f2d9477e7e3c9d9c7576c1606198aaa99380b8516a448d061a20187858b` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | models/block/template_bed | `art/models/block/template_bed.json` | `12025460cd818f2d48a627bef5941d95f09960da074a35c8de62f2bf5496d0d8` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | models/block/wool_bed | `art/models/block/wool_bed.json` | `2c50ee61e269db763862f899588407e720923ddc70a8c3accd94b5e882e1a1b3` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
-| models/item/archaeological_site | `art/models/item/archaeological_site.json` | `96f6f8422c54c9a2a11dd74ec461068c25141ea5ac13907e38197f5a4a0044d4` | pending |  |  |
+| models/item/archaeological_site | `art/models/item/archaeological_site.json` | `96f6f8422c54c9a2a11dd74ec461068c25141ea5ac13907e38197f5a4a0044d4` | approved | 2026-11-28 | The approver: "art approved". |
 | models/item/charge_cell | `art/models/item/charge_cell.json` | `fd19145273d585195b415aca9b8d6cebc372f8fd13f1aff7df1c48919c3dcb07` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | models/item/experience_collector | `art/models/item/experience_collector.json` | `b842dfb74991e71ad8110359127e47ed69d5ebc4a844035a2a39416227bb83db` | approved | 2026-11-17 | The approver: "approved". |
 | models/item/hay_bed | `art/models/item/hay_bed.json` | `a6a8137189f190b83c9c9e12d01924bc4e482793816e2b3e5d83a479533b2fe3` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
@@ -27,8 +27,8 @@ SHA-256. The release workflow runs it for every public tag (CD-ART-12).
 | models/item/starlit_bed | `art/models/item/starlit_bed.json` | `06e0affd2ae27a2edc133e38bb3e823fb6905b6c0f1c410f4c5b57416042b6ea` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | models/item/wool_bed | `art/models/item/wool_bed.json` | `ed527bbd630fd466ac4877dcc3f9bfc032edbd664d161b8024a345892c51e0e2` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | models/item/work_leash | `art/models/item/work_leash.json` | `e6cee18aba44ec6ad03bdcc3f71f4a6aa8f0a8afb00444662630796f9ad02882` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
-| textures/block/archaeological_site | `art/textures/block/archaeological_site.pixels` | `b8ee4bf6fae93cf980f7b323bb59b7e2c940ff1ad53b8ee3211cb3774ac754d0` | pending |  |  |
-| textures/block/archaeological_site_excavated | `art/textures/block/archaeological_site_excavated.pixels` | `a1ed2545b31e3a972d46a0872d96e3e79fd16782c19b0495ac2a3a5b83a92f9d` | pending |  |  |
+| textures/block/archaeological_site | `art/textures/block/archaeological_site.pixels` | `b8ee4bf6fae93cf980f7b323bb59b7e2c940ff1ad53b8ee3211cb3774ac754d0` | approved | 2026-11-28 | The approver: "art approved". |
+| textures/block/archaeological_site_excavated | `art/textures/block/archaeological_site_excavated.pixels` | `a1ed2545b31e3a972d46a0872d96e3e79fd16782c19b0495ac2a3a5b83a92f9d` | approved | 2026-11-28 | The approver: "art approved". |
 | textures/block/charge_cell | `art/textures/block/charge_cell.pixels` | `fb7fa463a06a7c9c266c8c5845e2a2bb15fbce606bfd4fef6c38f68ed38cfcba` | approved | 2026-11-11 | The approver: "all approved on the spritesheet". |
 | textures/block/experience_collector_back | `art/textures/block/experience_collector_back.pixels` | `5a1cd84e84d960acdfefa4f362efcd475fe71692a1af7f569d7e9ce1c62e0c17` | approved | 2026-11-17 | The approver: "approved". |
 | textures/block/experience_collector_bottom | `art/textures/block/experience_collector_bottom.pixels` | `ef585f3ae8346811a08ec55a9f1e017002b4280d9cf22a142080428c813dcf03` | approved | 2026-11-17 | The approver: "approved". |
