@@ -114,13 +114,14 @@ class ArchaeologySiteTests {
     }
 
     /**
-     * CD-ARC-02: 2 sherds, a brush, 3 sand and 3 gravel make 1 site, with a Cobblemon sherd and a vanilla sherd, with red sand, and with
+     * CD-ARC-02: 2 sherds, a brush, 3 sand and 3 gravel make 1 site, with Cobblemon's Capture sherd (`cobblemon:capture_sherd`, which
+     * the row calls `capture_pottery_sherd`) and a vanilla sherd, with red sand, and with
      * 2 equal sherds. 1 sherd with 4 sand makes nothing.
      */
     @GameTest(template = "floor_9x5x9")
     fun cdArc02SiteCraftsFromTwoSherdsABrushSandAndGravel(helper: GameTestHelper) {
-        val capture = BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:capture_pottery_sherd"))
-        helper.assertTrue(capture != Items.AIR, "Cobblemon registers no cobblemon:capture_pottery_sherd")
+        val capture = BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:capture_sherd"))
+        helper.assertTrue(capture != Items.AIR, "Cobblemon registers no cobblemon:capture_sherd")
         val level = helper.level
         fun craft(items: List<Item>): ItemStack {
             val input = CraftingInput.of(3, 3, items.map { ItemStack(it) })

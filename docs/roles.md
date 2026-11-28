@@ -206,6 +206,16 @@ Dark-types and Stoker support for Cobblemon's Campfire Pot ([ADR-0024](adr/0024-
 
 Dark-type workers in any role (primary or secondary type) also drain half as much Work Stamina while Working at night.
 
+## 2.1 roles
+
+Version 2.1 adds the Ground-type Archaeologist and its block, the Archaeological Site
+([ADR-0025](adr/0025-archaeological-site-and-archaeologist.md)). A Ground-type keeps a free crop that needs to grow over a
+site: the role file's `defers_to` names both Cultivators.
+
+| Role | Type | Targets | What it does | Move effect | Assignment | Spec area |
+| --- | --- | --- | --- | --- | --- | --- |
+| Archaeologist | Ground | An Archaeological Site that is ready | Digs the site for 60 ticks, then rolls the archaeology table of the site's biome and drops the loot beside the site. The site regrows after 4 hours of game time. Each dig costs 75% of Work Stamina at level 1 down to 25% at level 100, divided by the trait multiplier, and a worker with less rests first. | Bulldoze, Sand Attack dust | Auto | ARC |
+
 ## Machines and crops of other mods (1.2)
 
 The existing roles also work the machines and crops of the supported mods, each through its own role file or tag, with no
