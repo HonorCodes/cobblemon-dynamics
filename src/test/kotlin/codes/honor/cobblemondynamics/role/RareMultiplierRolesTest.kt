@@ -15,6 +15,7 @@ import codes.honor.cobblemondynamics.handler.tree.FellClock
 import codes.honor.cobblemondynamics.handler.tree.LumberjackParams
 import codes.honor.cobblemondynamics.handler.vanilla.BuddingRules
 import codes.honor.cobblemondynamics.handler.vanilla.MuseBonus
+import codes.honor.cobblemondynamics.handler.vanilla.StokerSpeed
 import codes.honor.cobblemondynamics.handler.water.FreezePace
 import codes.honor.cobblemondynamics.handler.water.FreezerParams
 import codes.honor.cobblemondynamics.handler.xp.SoulCollectorParams
@@ -44,6 +45,7 @@ class RareMultiplierRolesTest {
         "heater_mekanism",
         "heater_pneumaticcraft",
         "muse",
+        "stoker",
     )
 
     @Test
@@ -71,28 +73,31 @@ class RareMultiplierRolesTest {
             }
         }
 
-        val stoker = BuiltInRoles.parse("stoker")
-        assertFalse(WorkTraits.isOutputOrPace(stoker.handler))
-        val legStoker = WorkTraits.evaluate(
+        val brewStoker = BuiltInRoles.parse("brew_stoker")
+        assertFalse(WorkTraits.isOutputOrPace(brewStoker.handler))
+        val legBrewStoker = WorkTraits.evaluate(
             labels = setOf("legendary"),
-            rareLabels = stoker.rareLabels,
-            rareMultiplier = stoker.rareMultiplier,
-            outputOrPace = WorkTraits.isOutputOrPace(stoker.handler),
+            rareLabels = brewStoker.rareLabels,
+            rareMultiplier = brewStoker.rareMultiplier,
+            outputOrPace = WorkTraits.isOutputOrPace(brewStoker.handler),
         ).combinedMultiplier
-        assertEquals(1.0, legStoker, 1e-9)
+        assertEquals(1.0, legBrewStoker, 1e-9)
+        for (file in listOf("stoker_ironfurnaces", "stoker_cookingforblockheads", "stoker_forbidden_arcanus")) {
+            assertFalse(WorkTraits.isOutputOrPace(BuiltInRoles.parse(file).handler), "$file keeps the machine-capped rule of 2.0")
+        }
 
         assertFalse(WorkTraits.isOutputOrPace(ResourceLocation.parse("cobblemon_dynamics:unknown_future_handler")))
     }
 
     @Test
-    fun `CD-PRG-08 Generator multiplies unrounded curve once before rounding, pinning Lv50 at 433 and Lv100 at 10,000 FE per tick`() {
+    fun `CD-PRG-08 Generator multiplies unrounded curve once before rounding, pinning Lv50 at 19 and Lv100 at 41,400 FE per tick`() {
         val gen = GeneratorParams.of(BuiltInRoles.parse("generator").params)
         val leg50 = WorkTraits.evaluate(labels = setOf("legendary"), outputOrPace = true).combinedMultiplier
         assertEquals(2.0, leg50, 1e-9)
-        assertEquals(433, gen.fePerTick(50, leg50))
-        assertEquals(10_000, gen.fePerTick(100, leg50))
-        assertEquals(433, gen.fePerTick(50, setOf("legendary"), traitMultiplier = 1.0))
-        assertEquals(10_000, gen.fePerTick(100, setOf("legendary"), traitMultiplier = 1.0))
+        assertEquals(19, gen.fePerTick(50, leg50))
+        assertEquals(41_400, gen.fePerTick(100, leg50))
+        assertEquals(19, gen.fePerTick(50, setOf("legendary"), traitMultiplier = 1.0))
+        assertEquals(41_400, gen.fePerTick(100, setOf("legendary"), traitMultiplier = 1.0))
 
         assertEquals(1_000, PumpParams.of(BuiltInRoles.parse("pump").params).mbPerTick(100, 2.0))
         assertEquals(2.0 * 4.0, HealingCharge.workerPerTick(4.0, 100, 1.0, 2.0), 1e-9)
@@ -120,5 +125,7 @@ class RareMultiplierRolesTest {
         val museParams = BuiltInRoles.parse("muse").params
         assertEquals(8, MuseBonus.bonus(25, museParams, apothicEnchanting = false, multiplier = 2.0).bookshelves)
         assertEquals(90f, MuseBonus.bonus(100, museParams, apothicEnchanting = true, multiplier = 2.0).quanta, 1e-6f)
+        val stokerMax = StokerSpeed.maxSpeedOf(BuiltInRoles.parse("stoker").params)
+        assertEquals(16.0, StokerSpeed.speed(100, stokerMax, 2.0), 1e-9)
     }
 }

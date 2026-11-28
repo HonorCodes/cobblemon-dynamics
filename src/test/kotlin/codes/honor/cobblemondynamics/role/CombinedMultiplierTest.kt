@@ -13,6 +13,7 @@ import codes.honor.cobblemondynamics.handler.tree.FellClock
 import codes.honor.cobblemondynamics.handler.tree.LumberjackParams
 import codes.honor.cobblemondynamics.handler.vanilla.BuddingRules
 import codes.honor.cobblemondynamics.handler.vanilla.MuseBonus
+import codes.honor.cobblemondynamics.handler.vanilla.StokerSpeed
 import codes.honor.cobblemondynamics.handler.water.FreezePace
 import codes.honor.cobblemondynamics.handler.xp.SoulCollectorParams
 import codes.honor.cobblemondynamics.stamina.MoveFacts
@@ -43,7 +44,7 @@ class CombinedMultiplierTest {
         assertEquals(allFlags, eval.flags)
 
         val gen = GeneratorParams.of(BuiltInRoles.parse("generator").params)
-        assertEquals(26_781, gen.fePerTick(100, eval.combinedMultiplier))
+        assertEquals(110_872, gen.fePerTick(100, eval.combinedMultiplier))
         assertEquals(2_678, PumpParams.of(BuiltInRoles.parse("pump").params).mbPerTick(100, eval.combinedMultiplier))
         assertEquals(343, TransferParams.of(BuiltInRoles.parse("telekinesis").params).itemsPerBatch(100, eval.combinedMultiplier))
         assertEquals(343, TransferParams.of(BuiltInRoles.parse("magnet").params).itemsPerBatch(100, eval.combinedMultiplier))
@@ -72,5 +73,31 @@ class CombinedMultiplierTest {
         assertTrue(FellClock.ticksPerLog(100, LumberjackParams.DEFAULT, 500.0) >= 1)
         assertTrue(FreezePace.intervalTicks(100, 60, 500.0) >= 1)
         assertTrue(BuddingRules.intervalOf(BuiltInRoles.parse("crystal_tender").params, 500.0) >= 1)
+    }
+
+    @Test
+    fun `CD-PRG-09 CD-PRG-17 Friendship 255 joins the full product at 6_69515625`() {
+        val eval = WorkTraits.evaluate(
+            shiny = true,
+            alpha = true,
+            majestic = true,
+            moves = listOf(MoveFacts("thunderbolt", "electric", 90.0, isStatus = false)),
+            roleTypes = setOf("electric"),
+            hasMate = true,
+            labels = setOf("legendary"),
+            outputOrPace = true,
+            settings = EngineSettings.DEFAULT,
+            friendship = 255,
+        )
+        assertEquals(6.69515625, eval.combinedMultiplier, 1e-9)
+        assertEquals(138_590, GeneratorParams.of(BuiltInRoles.parse("generator").params).fePerTick(100, eval.combinedMultiplier))
+        val stokerMax = StokerSpeed.maxSpeedOf(BuiltInRoles.parse("stoker").params)
+        assertEquals(53.56125, StokerSpeed.speed(100, stokerMax, eval.combinedMultiplier), 1e-9)
+    }
+
+    @Test
+    fun `CD-PRG-17 Friendship multiplies the machine-capped multiplier too, without the rare factor`() {
+        val eval = WorkTraits.evaluate(shiny = true, labels = setOf("legendary"), outputOrPace = false, friendship = 255)
+        assertEquals(1.15 * 1.25, eval.combinedMultiplier, 1e-9)
     }
 }

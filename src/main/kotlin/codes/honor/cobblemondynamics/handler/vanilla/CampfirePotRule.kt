@@ -15,11 +15,11 @@ object CampfirePotRule {
         totalTime > 0 &&
         ((cooking && progress in 1 until totalTime) || (progress == 0 && canStartRecipe))
 
-    fun nextProgress(progress: Int, totalTime: Int, step: Int = DEFAULT_STEP): Int {
-        if (step <= 0 || totalTime <= step || progress <= 0 || progress >= totalTime) return progress
+    fun nextProgress(progress: Int, totalTime: Int, step: Int = DEFAULT_STEP, steps: Int = 1): Int {
+        if (step <= 0 || steps <= 0 || totalTime <= step || progress <= 0 || progress >= totalTime) return progress
         val maxProgress = totalTime - step
         val aligned = progress - (progress % step)
-        return minOf(aligned + step, maxProgress)
+        return minOf(aligned.toLong() + steps.toLong() * step, maxProgress.toLong()).toInt()
     }
 
     fun canAcceptOutput(

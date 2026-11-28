@@ -24,6 +24,7 @@ import com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.cobblemon.mod.common.pokemon.Gender
 import com.cobblemon.mod.common.pokemon.Pokemon
+import com.mojang.logging.LogUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.AfterBatch
@@ -48,6 +49,7 @@ import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent
 import net.neoforged.neoforge.gametest.GameTestHolder
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate
+import org.slf4j.Logger
 import java.util.UUID
 import kotlin.math.abs
 
@@ -71,6 +73,9 @@ class ProgressionTests {
         if (!pasture.tether(owner, pokemon, Direction.SOUTH)) throw GameTestAssertException("tether failed for $spec")
         return TestKit.pasturedEntity(helper, pasture, pokemon.uuid) ?: throw GameTestAssertException("no entity after tether for $spec")
     }
+
+    /** Friendship 0 makes the Friendship factor 1, so a rate is the product of the traits under test (CD-PRG-17). */
+    private fun noFriendship(entity: PokemonEntity): PokemonEntity = entity.also { it.pokemon.setFriendship(0, true) }
 
     private fun setOnlyMove(pokemon: Pokemon, moveName: String) {
         pokemon.moveSet.clear()
@@ -108,22 +113,22 @@ class ProgressionTests {
         val zapdos50Battery = TestKit.testBattery(helper, BlockPos(6, 1, 16))
         val zapdos100Battery = TestKit.testBattery(helper, BlockPos(16, 1, 16))
 
-        val shiny = tetherConfigured(helper, pasture, owner, "pikachu level=100") {
-            it.shiny = true
-            it.gender = Gender.MALE
-            setOnlyMove(it, "thundershock")
-        }
-        val majestic = tetherConfigured(helper, pasture, owner, "pikachu level=100") {
-            it.forcedAspects = setOf("majestic")
-            it.gender = Gender.MALE
-            setOnlyMove(it, "thundershock")
-        }
-        val zapdos50 = tetherConfigured(helper, pasture, owner, "zapdos level=50") {
-            setOnlyMove(it, "thundershock")
-        }
-        val zapdos100 = tetherConfigured(helper, pasture, owner, "zapdos level=100") {
-            setOnlyMove(it, "thundershock")
-        }
+        val shiny = noFriendship(
+            tetherConfigured(helper, pasture, owner, "pikachu level=100") {
+                it.shiny = true
+                it.gender = Gender.MALE
+                setOnlyMove(it, "thundershock")
+            },
+        )
+        val majestic = noFriendship(
+            tetherConfigured(helper, pasture, owner, "pikachu level=100") {
+                it.forcedAspects = setOf("majestic")
+                it.gender = Gender.MALE
+                setOnlyMove(it, "thundershock")
+            },
+        )
+        val zapdos50 = noFriendship(tetherConfigured(helper, pasture, owner, "zapdos level=50") { setOnlyMove(it, "thundershock") })
+        val zapdos100 = noFriendship(tetherConfigured(helper, pasture, owner, "zapdos level=100") { setOnlyMove(it, "thundershock") })
 
         bindChecked(helper, owner, shiny, BlockPos(6, 1, 6))
         bindChecked(helper, owner, majestic, BlockPos(16, 1, 6))
@@ -156,20 +161,20 @@ class ProgressionTests {
                 "CD-PRG-04: Majestic flag missing",
             )
             helper.assertTrue(
-                shinyBattery.offers.last().offered == 5_750,
-                "CD-PRG-02: Shiny Lv100 Pikachu offered ${shinyBattery.offers.last().offered}, expected 5750",
+                shinyBattery.offers.last().offered == 23_805,
+                "CD-PRG-02: Shiny Lv100 Pikachu offered ${shinyBattery.offers.last().offered}, expected 23805",
             )
             helper.assertTrue(
-                majesticBattery.offers.last().offered == 6_750,
-                "CD-PRG-04: Majestic Lv100 Pikachu offered ${majesticBattery.offers.last().offered}, expected 6750",
+                majesticBattery.offers.last().offered == 27_945,
+                "CD-PRG-04: Majestic Lv100 Pikachu offered ${majesticBattery.offers.last().offered}, expected 27945",
             )
             helper.assertTrue(
-                zapdos50Battery.offers.last().offered == 433,
-                "CD-PRG-08: Lv50 Zapdos offered ${zapdos50Battery.offers.last().offered}, expected 433",
+                zapdos50Battery.offers.last().offered == 19,
+                "CD-PRG-08: Lv50 Zapdos offered ${zapdos50Battery.offers.last().offered}, expected 19",
             )
             helper.assertTrue(
-                zapdos100Battery.offers.last().offered == 10_000,
-                "CD-PRG-08: Lv100 Zapdos offered ${zapdos100Battery.offers.last().offered}, expected 10000",
+                zapdos100Battery.offers.last().offered == 41_400,
+                "CD-PRG-08: Lv100 Zapdos offered ${zapdos100Battery.offers.last().offered}, expected 41400",
             )
             val drained = majesticStartStamina - TestKit.workerOf(helper, majestic)!!.stamina.fraction
             val expectedDrain = majesticTicks * 0.85 / StaminaMath.capacityTicks(100, WorkEngineSettings.current)
@@ -191,14 +196,18 @@ class ProgressionTests {
         val maleBattery = TestKit.testBattery(helper, BlockPos(7, 1, 7))
         val femaleBattery = TestKit.testBattery(helper, BlockPos(15, 1, 7))
 
-        val male = tetherConfigured(helper, pasture, owner, "pikachu level=100") {
-            it.gender = Gender.MALE
-            setOnlyMove(it, "thunderbolt")
-        }
-        val female = tetherConfigured(helper, pasture, owner, "pikachu level=100") {
-            it.gender = Gender.FEMALE
-            setOnlyMove(it, "thundershock")
-        }
+        val male = noFriendship(
+            tetherConfigured(helper, pasture, owner, "pikachu level=100") {
+                it.gender = Gender.MALE
+                setOnlyMove(it, "thunderbolt")
+            },
+        )
+        val female = noFriendship(
+            tetherConfigured(helper, pasture, owner, "pikachu level=100") {
+                it.gender = Gender.FEMALE
+                setOnlyMove(it, "thundershock")
+            },
+        )
 
         bindChecked(helper, owner, male, BlockPos(7, 1, 7))
         bindChecked(helper, owner, female, BlockPos(15, 1, 7))
@@ -213,12 +222,12 @@ class ProgressionTests {
             helper.assertTrue(TraitFlags.has(femaleFlags, TraitFlags.MATE), "CD-PRG-07: female Pikachu lacks MATE")
             helper.assertTrue(maleBattery.offers.isNotEmpty() && femaleBattery.offers.isNotEmpty(), "waiting for offers")
             helper.assertTrue(
-                maleBattery.offers.last().offered == 6_900,
-                "CD-PRG-05/07: Mastery+Mate Lv100 Pikachu offered ${maleBattery.offers.last().offered}, expected 6900",
+                maleBattery.offers.last().offered == 28_566,
+                "CD-PRG-05/07: Mastery+Mate Lv100 Pikachu offered ${maleBattery.offers.last().offered}, expected 28566",
             )
             helper.assertTrue(
-                femaleBattery.offers.last().offered == 5_750,
-                "CD-PRG-07: Mate Lv100 Pikachu offered ${femaleBattery.offers.last().offered}, expected 5750",
+                femaleBattery.offers.last().offered == 23_805,
+                "CD-PRG-07: Mate Lv100 Pikachu offered ${femaleBattery.offers.last().offered}, expected 23805",
             )
         }
     }
@@ -259,18 +268,26 @@ class ProgressionTests {
         }
     }
 
+    /**
+     * A Lv10 Alpha Charmander with Flamethrower (M = 1.25 × 1.20 = 1.50 at Friendship 0) stokes a furnace at S × M = 8^(9 ÷ 99) × 1.5 =
+     * 1.81 times its speed, so it smelts 1 raw iron in about 111 ticks. The Stoker is a pace-scaled role since 2.1, so M no longer
+     * divides its drain (CD-PRG-10, CD-STK-08).
+     */
     @GameTest(template = "floor_15x6x15", timeoutTicks = 800)
-    fun cdPrg10StokerCookBoostAndScaledDrain(helper: GameTestHelper) {
+    fun cdPrg10Stk08StokerSpeedAndUndividedDrain(helper: GameTestHelper) {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
         TestKit.standBeside(owner, pasture)
 
         val furnace = TestKit.furnace(helper, BlockPos(7, 1, 3), ItemStack(Items.RAW_IRON, 2))
-        val charmander = tetherConfigured(helper, pasture, owner, "charmander level=10") {
-            it.isAlpha = true
-            setOnlyMove(it, "flamethrower")
-        }
+        val charmander = noFriendship(
+            tetherConfigured(helper, pasture, owner, "charmander level=10") {
+                it.isAlpha = true
+                it.shiny = false
+                setOnlyMove(it, "flamethrower")
+            },
+        )
         bindChecked(helper, owner, charmander, BlockPos(7, 1, 3))
 
         var workingSince = -1L
@@ -289,10 +306,14 @@ class ProgressionTests {
             if (furnace.getItem(2).count >= 1) {
                 helper.assertTrue(workingSince >= 0, "furnace smelted without Stoker")
                 val elapsed = helper.tick - workingSince
-                helper.assertTrue(elapsed in 95..115, "CD-PRG-10: M=1.50 Stoker smelted 1 raw iron in $elapsed ticks, expected ~101")
+                LOGGER.info("CD-STK-08 an S × M = 1.81 Stoker smelted 1 raw iron in {} ticks", elapsed)
+                helper.assertTrue(
+                    elapsed in 104..118,
+                    "CD-STK-08: an S × M = 1.81 Stoker smelted 1 raw iron in $elapsed ticks, expected ~111",
+                )
                 val drained = startStamina - worker.stamina.fraction
                 val capacity = StaminaMath.capacityTicks(10, WorkEngineSettings.current, isAlpha = true)
-                val expected = workingTicks * (1.0 / 1.5) / capacity
+                val expected = workingTicks / capacity
                 helper.assertTrue(
                     abs(drained - expected) <= 2.0 / capacity,
                     "CD-PRG-10: Stoker drained $drained over $workingTicks ticks, expected $expected",
@@ -301,6 +322,52 @@ class ProgressionTests {
             }
         }
     }
+
+    /**
+     * A Charmander of [level] with no trait and Friendship 0 stokes a furnace with 8 raw iron from the first tick that it Works until
+     * the 8th iron, and the smelt time must be within [tolerance] ticks of [expected] (CD-STK-08).
+     */
+    private fun stokeEightRawIron(helper: GameTestHelper, level: Int, expected: Int, tolerance: Int) {
+        val owner = TestKit.owner(helper)
+        val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
+        TestKit.workMode(pasture, true)
+        TestKit.standBeside(owner, pasture)
+        val furnace = TestKit.furnace(helper, BlockPos(7, 1, 3), ItemStack(Items.RAW_IRON, 8))
+        val charmander = noFriendship(
+            tetherConfigured(helper, pasture, owner, "charmander level=$level") {
+                it.shiny = false
+                it.isAlpha = false
+                setOnlyMove(it, "ember")
+            },
+        )
+        bindChecked(helper, owner, charmander, BlockPos(7, 1, 3))
+        var workingSince = -1L
+        helper.onEachTick {
+            val worker = TestKit.workerOf(helper, charmander) ?: return@onEachTick
+            if (workingSince < 0 && worker.status == WorkerStatus.WORKING) {
+                helper.assertTrue(TestKit.engine(helper).multiplierOf(charmander.pokemon.uuid) == 1.0, "the Charmander has a multiplier")
+                workingSince = helper.tick
+            }
+            val done = furnace.getItem(2)
+            if (done.count < 8) return@onEachTick
+            helper.assertTrue(workingSince >= 0, "the furnace smelted without its Stoker")
+            helper.assertTrue(done.`is`(Items.IRON_INGOT) && done.count == 8, "CD-STK-08: the furnace holds $done")
+            helper.assertTrue(furnace.getItem(0).isEmpty, "CD-STK-08: the furnace still holds ${furnace.getItem(0)}")
+            val elapsed = helper.tick - workingSince
+            LOGGER.info("CD-STK-08 a Lv{} Stoker smelted 8 raw iron in {} ticks", level, elapsed)
+            helper.assertTrue(
+                abs(elapsed - expected) <= tolerance,
+                "CD-STK-08: a Lv$level Stoker smelted 8 raw iron in $elapsed ticks, expected $expected ± $tolerance",
+            )
+            helper.succeed()
+        }
+    }
+
+    @GameTest(template = "floor_15x6x15", timeoutTicks = 800)
+    fun cdStk08Lv100StokerSmeltsEightRawIronIn200Ticks(helper: GameTestHelper) = stokeEightRawIron(helper, 100, 200, 10)
+
+    @GameTest(template = "floor_15x6x15", timeoutTicks = 2_200)
+    fun cdStk08Lv1StokerSmeltsEightRawIronIn1600Ticks(helper: GameTestHelper) = stokeEightRawIron(helper, 1, 1_600, 20)
 
     @GameTest(template = "floor_15x6x15", timeoutTicks = 1_800)
     fun cdPrg11Prg12Prg13WorkXpZeroEvsAndFriendship(helper: GameTestHelper) {
@@ -871,6 +938,7 @@ class ProgressionTests {
     }
 
     private companion object {
+        val LOGGER: Logger = LogUtils.getLogger()
         const val SLACK_BATCH = "progression_slack"
         const val TIGHT_SLACK_BATCH = "progression_tight_slack"
     }

@@ -39,6 +39,7 @@ object ServerConfig {
     private val majesticMultiplier: ModConfigSpec.DoubleValue
     private val moveMasteryMultiplier: ModConfigSpec.DoubleValue
     private val mateMultiplier: ModConfigSpec.DoubleValue
+    private val friendshipMultiplier: ModConfigSpec.DoubleValue
     private val workXpEnabled: ModConfigSpec.BooleanValue
     private val friendshipEnabled: ModConfigSpec.BooleanValue
     private val baseSlackChance: ModConfigSpec.DoubleValue
@@ -272,6 +273,12 @@ object ServerConfig {
             ConfigRanges.PROGRESSION_MULTIPLIER,
             "Work multiplier of a pastured worker whose pasture holds a male and female pair of its species or counterpart.",
         )
+        friendshipMultiplier = b.double(
+            "friendshipMultiplier",
+            d.friendshipMultiplier,
+            ConfigRanges.PROGRESSION_MULTIPLIER,
+            "Work multiplier of a worker with full Friendship (255). Lower Friendship gives a share of it, and 0 gives 1.0.",
+        )
         workXpEnabled = b.comment("Grant EV-free Cobblemon XP for sustained Working time.")
             .define("workXpEnabled", d.workXpEnabled)
         friendshipEnabled = b.comment("Grant Cobblemon Friendship for sustained Working time.")
@@ -333,6 +340,7 @@ object ServerConfig {
         majesticMultiplier = majesticMultiplier.get(),
         moveMasteryMultiplier = moveMasteryMultiplier.get(),
         mateMultiplier = mateMultiplier.get(),
+        friendshipMultiplier = friendshipMultiplier.get(),
         workXpEnabled = workXpEnabled.get(),
         friendshipEnabled = friendshipEnabled.get(),
         baseSlackChance = baseSlackChance.get(),

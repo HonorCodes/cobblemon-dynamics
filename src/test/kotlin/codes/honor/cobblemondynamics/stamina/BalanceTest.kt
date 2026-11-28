@@ -1,6 +1,8 @@
 package codes.honor.cobblemondynamics.stamina
 
 import codes.honor.cobblemondynamics.config.EngineSettings
+import codes.honor.cobblemondynamics.handler.capability.GeneratorParams
+import codes.honor.cobblemondynamics.role.BuiltInRoles
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -44,8 +46,10 @@ class BalanceTest {
     }
 
     @Test
-    fun `CD-BAL-02 sixteen Lv100 Generators with no beds average at most 40,000 FE per tick`() {
-        val average = 16 * 5_000 * uptime(100, bedTier = null, cycles = 1)
-        assertTrue(average <= 40_000.0 + 1e-6, "average $average")
+    fun `CD-BAL-02 sixteen Lv100 Generators with no beds average at most 165,600 FE per tick`() {
+        val rate = GeneratorParams.of(BuiltInRoles.parse("generator").params).fePerTick(100, emptySet())
+        assertEquals(20_700, rate)
+        val average = 16 * rate * uptime(100, bedTier = null, cycles = 1)
+        assertTrue(average <= 165_600.0 + 1e-6, "average $average")
     }
 }

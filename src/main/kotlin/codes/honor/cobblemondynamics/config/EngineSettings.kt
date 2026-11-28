@@ -36,6 +36,7 @@ data class EngineSettings(
     val majesticMultiplier: Double = 1.35,
     val moveMasteryMultiplier: Double = 1.20,
     val mateMultiplier: Double = 1.15,
+    val friendshipMultiplier: Double = 1.25,
     val workXpEnabled: Boolean = true,
     val friendshipEnabled: Boolean = true,
     val baseSlackChance: Double = 0.12,

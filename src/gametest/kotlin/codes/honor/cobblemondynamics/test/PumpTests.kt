@@ -107,7 +107,7 @@ class PumpTests {
     fun cdPmp03Lv1PumpAdds5000MbIn1000Ticks(helper: GameTestHelper) {
         val (owner, pasture) = pasture(helper)
         helper.setBlock(tankRel, TestKit.ae2Block("create:fluid_tank"))
-        val squirtle = TestKit.tether(helper, pasture, owner, "squirtle level=1")
+        val squirtle = TestKit.tether(helper, pasture, owner, "squirtle level=1").also { it.pokemon.setFriendship(0, true) }
         bindPump(helper, owner, squirtle, tankRel)
         var workingSince = -1L
         helper.onEachTick {
@@ -137,7 +137,7 @@ class PumpTests {
     fun cdPmp03Lv100PumpGives500MbPerTickUntilTheTankIsFull(helper: GameTestHelper) {
         val (owner, pasture) = pasture(helper)
         helper.setBlock(tankRel, TestKit.ae2Block("create:fluid_tank"))
-        val squirtle = TestKit.tether(helper, pasture, owner, "squirtle level=100")
+        val squirtle = TestKit.tether(helper, pasture, owner, "squirtle level=100").also { it.pokemon.setFriendship(0, true) }
         bindPump(helper, owner, squirtle, tankRel)
         val capacity = tank(helper, tankRel).getTankCapacity(0)
         var workingSince = -1L

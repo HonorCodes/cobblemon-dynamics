@@ -13,12 +13,14 @@ import codes.honor.cobblemondynamics.id
 import codes.honor.cobblemondynamics.leash.BindingStore
 import codes.honor.cobblemondynamics.role.RoleRegistry
 import com.cobblemon.mod.common.Cobblemon
+import com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestAssertException
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.level.block.state.properties.DirectionProperty
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.gametest.GameTestHolder
@@ -29,8 +31,12 @@ import kotlin.math.abs
 @GameTestHolder(MOD_ID)
 @PrefixGameTestTemplate(false)
 class GeneratorTests {
-    /** round(10 × 500^(49 ÷ 99)): the Lv50 rate of the default `generator.json` (CD-GEN-02). */
-    private val lv50Rate = 217
+    /** round(31^(49 ÷ 74)): the Lv50 rate of the default `generator.json` at Friendship 0 (CD-GEN-02, CD-PRG-17). */
+    private val lv50Rate = 10
+
+    /** A Lv50 Pikachu at Friendship 0, so that its rate is the curve's own (CD-PRG-17). */
+    private fun lv50Pikachu(helper: GameTestHelper, pasture: PokemonPastureBlockEntity, owner: ServerPlayer): PokemonEntity =
+        TestKit.tether(helper, pasture, owner, "pikachu level=50").also { it.pokemon.setFriendship(0, true) }
 
     /** The ticks of work over which CD-GEN-07 measures the grid's gain. */
     private val sampleTicks = 40
@@ -74,16 +80,16 @@ class GeneratorTests {
     }
 
     /**
-     * A Lv50 Pikachu fills a 2,000 FE battery: nine offers of 217 FE, then one of which it takes 47. With the battery full, the
-     * worker waits in Standby, keeps its Work Stamina and pushes nothing. Once the battery empties, its next offer is 217 FE again.
+     * A Lv50 Pikachu fills a 205 FE battery: twenty offers of 10 FE, then one of which it takes 5. With the battery full, the worker
+     * waits in Standby, keeps its Work Stamina and pushes nothing. Once the battery empties, its next offer is 10 FE again.
      */
     @GameTest(template = "floor_15x6x15", timeoutTicks = 800)
     fun cdGen06FullBatteryMeansStandby(helper: GameTestHelper) {
         val owner = TestKit.owner(helper)
         val pasture = TestKit.placePasture(helper, BlockPos(7, 1, 7), owner)
         TestKit.workMode(pasture, true)
-        val battery = TestKit.testBattery(helper, batteryRel, capacity = 2_000)
-        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=50")
+        val battery = TestKit.testBattery(helper, batteryRel, capacity = BATTERY_CAPACITY)
+        val pikachu = lv50Pikachu(helper, pasture, owner)
         var step = "fill"
         var since = -1L
         var stamina = 0.0
@@ -92,9 +98,9 @@ class GeneratorTests {
             val worker = TestKit.workerOf(helper, pikachu) ?: return@onEachTick
             assertOffersAtRate(helper, battery)
             when (step) {
-                "fill" -> if (battery.stored == 2_000) {
+                "fill" -> if (battery.stored == BATTERY_CAPACITY) {
                     helper.assertTrue(
-                        battery.offers.last().accepted == 2_000 % lv50Rate,
+                        battery.offers.last().accepted == BATTERY_CAPACITY % lv50Rate,
                         "the last offer before full: ${battery.offers.last()}",
                     )
                     step = "full"
@@ -160,7 +166,7 @@ class GeneratorTests {
         val level = helper.level
         val front = level.getCapability(Capabilities.EnergyStorage.BLOCK, charger, Direction.SOUTH)
         helper.assertTrue(front == null || !front.canReceive(), "the charger's front takes FE, so the scene proves nothing")
-        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=50")
+        val pikachu = lv50Pikachu(helper, pasture, owner)
         val hold = BlockPos(7, 2, 7)
         var before = -1
         helper.onEachTick {
@@ -191,8 +197,8 @@ class GeneratorTests {
 
     /**
      * A Lv50 Pikachu works an AE2 Energy Acceptor beside an energy cell, which form one grid. Over 40 ticks of work the grid's stored
-     * energy rises by 108.5 ± 1 AE per tick: AE2 turns the Generator's 217 FE per tick into AE at its own ratio of 2 FE to 1 AE
-     * (CD-GEN-07).
+     * energy rises by 5 ± 1 AE per tick, from the first tick that it rises: AE2 turns the Generator's 10 FE per tick into AE at its own
+     * ratio of 2 FE to 1 AE (CD-GEN-07). The acceptor fills its own buffer first.
      */
     @GameTest(template = "floor_15x6x15", timeoutTicks = 600)
     fun cdGen07Ae2RatioAtLv50(helper: GameTestHelper) {
@@ -201,8 +207,8 @@ class GeneratorTests {
         TestKit.workMode(pasture, true)
         val acceptor = ae2(helper, BlockPos(7, 2, 5), "ae2:energy_acceptor")
         val cell = ae2(helper, BlockPos(7, 2, 4), "ae2:energy_cell")
-        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=50")
-        var start = -1L
+        val pikachu = lv50Pikachu(helper, pasture, owner)
+        var last = -1.0
         val stored = ArrayList<Double>()
         helper.onEachTick {
             if (!onOneGrid(helper, acceptor, cell)) return@onEachTick
@@ -210,7 +216,9 @@ class GeneratorTests {
             val worker = TestKit.workerOf(helper, pikachu) ?: return@onEachTick
             val claim = TestKit.claimOf(helper, pikachu)
             if (claim?.key != TestKit.keyOf(helper, acceptor) || worker.status != WorkerStatus.WORKING) return@onEachTick
-            if (start < 0) start = helper.tick
+            val rising = last >= 0.0 && energy > last
+            last = energy
+            if (stored.isEmpty() && !rising) return@onEachTick
             stored += energy
             if (stored.size <= sampleTicks) return@onEachTick
             val perTick = (stored.last() - stored.first()) / sampleTicks
@@ -249,7 +257,7 @@ class GeneratorTests {
         TestKit.workMode(pasture, true)
         TestKit.standBeside(owner, pasture)
         val battery = TestKit.testBattery(helper, batteryRel)
-        val pikachu = TestKit.tether(helper, pasture, owner, "pikachu level=50")
+        val pikachu = lv50Pikachu(helper, pasture, owner)
         val voltorb = TestKit.tether(helper, pasture, owner, "voltorb level=20")
         val bound = TestKit.bind(helper, owner, pikachu, batteryRel)
         helper.assertTrue(bound?.target == battery.blockPos, "no binding to the battery: $bound")
@@ -268,5 +276,10 @@ class GeneratorTests {
             helper.assertTrue(battery.offers.size >= 20, "the battery got ${battery.offers.size} offers")
             helper.assertTrue(battery.stored == lv50Rate * battery.offers.size, "the battery holds ${battery.stored} FE")
         }
+    }
+
+    private companion object {
+        /** Not a multiple of the Lv50 rate, so the last offer before full is taken in part. */
+        const val BATTERY_CAPACITY = 205
     }
 }

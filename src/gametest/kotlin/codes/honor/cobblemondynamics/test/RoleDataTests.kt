@@ -95,7 +95,8 @@ class RoleDataTests {
     /**
      * Through the reload path, as `/reload` with a data pack: the Generator's level-100 rate becomes 2,500, and a Lv100 Pikachu gives
      * the test battery exactly 2,500 FE on each tick of work (CD-CFG-03). Then the rate becomes 20,000, and a Lv100 Zapdos, a
-     * legendary, gives its battery 40,000 FE on each tick: no cap holds it below the role file (CD-CFG-13).
+     * legendary, gives its battery 40,000 FE on each tick: no cap holds it below the role file (CD-CFG-13). Both are at Friendship 0,
+     * so the Friendship factor is 1 (CD-PRG-17).
      */
     @GameTest(template = "floor_15x6x15", timeoutTicks = 800, batch = "roles_gen")
     fun cdCfg03Cfg13DatapackSetsTheGeneratorRates(helper: GameTestHelper) {
@@ -108,7 +109,7 @@ class RoleDataTests {
         TestKit.afterTest(helper) { RoleRegistry.applyForTest(previous) }
         val (owner, pasture) = pasture(helper)
         val pikachuBattery = TestKit.testBattery(helper, BlockPos(3, 1, 3))
-        TestKit.tether(helper, pasture, owner, "pikachu level=100")
+        TestKit.tether(helper, pasture, owner, "pikachu level=100").pokemon.setFriendship(0, true)
         var zapdosBattery: TestBatteryBlockEntity? = null
         var raisedAt = -1L
         helper.onEachTick {
@@ -118,7 +119,7 @@ class RoleDataTests {
                 if (offers.size < 20) return@onEachTick
                 RoleRegistry.applyForTest(withMax(HIGH_MAX))
                 zapdosBattery = TestKit.testBattery(helper, BlockPos(11, 1, 3))
-                TestKit.tether(helper, pasture, owner, "zapdos level=100")
+                TestKit.tether(helper, pasture, owner, "zapdos level=100").pokemon.setFriendship(0, true)
                 raisedAt = helper.level.gameTime
                 return@onEachTick
             }

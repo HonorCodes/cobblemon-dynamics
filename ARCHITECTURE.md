@@ -178,7 +178,7 @@ files live under `assets/cobblemon_dynamics/`.
 | Archaeological Site | `site`, `handler.archaeology` | Registers the Archaeological Site block with the boolean state `excavated`, its block entity, which saves only `ready_at` and never ticks, and its item with the data component `cobblemon_dynamics:site_regen_remaining`. A dig of the Archaeologist rolls the theme table of the site's biome with `LootContextParamSets.ARCHAEOLOGY`, drops the loot with `Block.popResourceFromFace`, sets `excavated` and schedules one block tick for `archaeologySite.regenTicks`. The tick regrows the site at its ready time, or schedules itself again for the rest. Each dig spends its share of Work Stamina once through `Stamina.spend`, with the machine-capped drain scale that `WorkContext.drainScale` carries, and a worker below the share turns Tired before the dig. The pure rules are in `SiteRules`. | Work engine, loot tables, biome tags, Jade |
 | Brain bridge | `ai` | Registers the `cobblemon_dynamics:work` activity, the `cobblemon_dynamics:work_order` memory and the task types. Ships the auto behaviour JSON. Moves (stepping intermediate waypoints beyond `32` blocks), clears residual idle `WALK_TARGET`s, anchors idle workers within `workArea + 2` (`ZoneTether`), faces, holds, poses and approaches as the work order says. | Cobblemon Brain system |
 | Effects | `fx` | Sends Cobblemon animation and particle packets on each effect loop, extracting silent Move Mastery visuals (`MasteryEffect`) with fallback to the role's configured `effect`. Spawns and removes work focus entities. Runs the Floral Healing timeline when Cobblemon has it. Sends no sound: work is silent. | Cobblemon network, clients |
-| Work Stamina | `stamina` | Computes capacity, drain and recovery, `WorkTraits` multipliers (`Shiny`, `Alpha`, `Majestic`, `Move Mastery`, `Mate`, `Rare`), Dark nocturnal half-drain, machine-capped `drain / M`, `SlackMath` roll odds, and `WorkProgression` XP/Friendship. Stores stamina in `persistentData` and syncs `StaminaView` (`percent`, `state`, `idleReason`, `traitMask`). | Work engine, Cobblemon data |
+| Work Stamina | `stamina` | Computes capacity, drain and recovery, `WorkTraits` multipliers (`Shiny`, `Alpha`, `Majestic`, `Move Mastery`, `Mate`, `Friendship`, `Rare`), Dark nocturnal half-drain, machine-capped `drain / M`, `SlackMath` roll odds, and `WorkProgression` XP/Friendship. Stores stamina in `persistentData` and syncs `StaminaView` (`percent`, `state`, `idleReason`, `traitMask`). | Work engine, Cobblemon data |
 | Beds | `bed` | Registers the Hay Bed, Wool Bed, Plush Bed and Starlit Bed blocks and their speed factors. Each bed has a block entity, so scans find beds in the chunk's block entity map and never iterate block positions for them. | Claim registry, work engine |
 | Charge Cell | `cell` | Registers the Charge Cell block, which stores 50,000 FE behind NeoForge's energy capability on all six faces. Each tick it splits its FE between the blocks around it that take FE, then levels each neighbouring cell that holds less, so FE never loops between cells. It gives a comparator signal by fill, and its item keeps its FE. | NeoForge capabilities, Generator |
 | Heal | `heal` | Picks the next ally for each healer and applies the heal as one transaction. | Claim registry, stamina |
@@ -580,7 +580,8 @@ references. This section lists what the code uses.
   sneak-unbind their own tethered Cobblemon. Only the placer, teammates or operators may change `Access Lock`.
 - **Campfire Pot and progression.** `FurnaceHandler` (`cobblemon_dynamics:furnace`) also matches Cobblemon's Campfire Pot
   (`CampfireBlock` / `CampfireBlockEntity`), advancing `COOKING_PROGRESS_INDEX` through `getDataAccess()` while the lid is
-  closed and a recipe can cook, with zero server Cobblemon mixins. `WorkProgression` grants passive Cobblemon XP via
+  closed and a recipe can cook, with zero server Cobblemon mixins. `StokerSpeed` sets the speed `S × M` of a furnace and
+  `2 × S × M` of a pot, and the claim's memo carries the fraction of a step between ticks (ADR 0026). `WorkProgression` grants passive Cobblemon XP via
   `SidemodExperienceSource("cobblemon_dynamics")` (`0` EVs) and passive Friendship during `Working`.
 - **Roam limit.** Cobblemon keeps pastured Cobblemon inside ±`pastureMaxWanderDistance` (default 32)
   blocks. A Cobblemon outside that box is teleported back or recalled. Both work area values are
@@ -963,6 +964,7 @@ The CFG and PRG rows in the spec sheet are normative.
 | `progression.majesticMultiplier` | 1.35 | 1.0 to 5.0 |
 | `progression.moveMasteryMultiplier` | 1.20 | 1.0 to 5.0 |
 | `progression.mateMultiplier` | 1.15 | 1.0 to 5.0 |
+| `progression.friendshipMultiplier` | 1.25 | 1.0 to 5.0 |
 | `progression.workXpEnabled` | `true` | boolean |
 | `progression.friendshipEnabled` | `true` | boolean |
 | `progression.baseSlackChance` | 0.12 | 0.0 to 1.0 |
@@ -1031,11 +1033,13 @@ stays idle for `idle_ticks` before the next play. A worker whose model has none 
 every `loop_ticks`. Actor particles leave the worker toward the target, and target particles burst at the
 target.
 
-The Generator computes FE/t = round(m × base × (max ÷ base)^((L − 1) ÷ 99)). The multiplier m is 2 for
-a Cobblemon with a label in `rare_labels` and 1 otherwise, and the rounding comes last. With the
-defaults, that gives 10 FE/t at level 1, 217 at level 50 and 5,000 at level 100. A legendary gives 433
-at level 50 and 10,000 at level 100. A level above 100, under a raised level cap, gives the level-100
-rate.
+The Generator computes FE/t = round(M × g(L)), where M is the combined multiplier (with the rare factor 2 for
+a Cobblemon with a label in `rare_labels`), and the rounding comes last. A role file with `knee_level` K and
+`knee_fe_per_tick` k gives g(L) = base × (k ÷ base)^((L − 1) ÷ (K − 1)) up to K and
+k × (max ÷ k)^((L − K) ÷ (100 − K)) above it. A role file without `knee_level` gives the single curve
+base × (max ÷ base)^((L − 1) ÷ 99). With the defaults (1, 75, 31 and 20,700, ADR 0026), that gives 1 FE/t at
+level 1, 10 at level 50, 31 at level 75 and 20,700 at level 100. A legendary gives 41,400 at level 100. A level
+above 100, under a raised level cap, gives the level-100 rate.
 
 Other role parameters, as fragments of their role files:
 
